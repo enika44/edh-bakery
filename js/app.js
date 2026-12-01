@@ -568,9 +568,18 @@
       <h4>Im Deck enthalten (${included.length})</h4>
       ${included.length ? `<ul class="combo-list">${included.map((c) => comboRow(c)).join('')}</ul>` : '<p class="hint">Keine bekannte Kombo vollständig im Deck.</p>'}
       <h4>Fehlt nur eine Karte (${almost.length})</h4>
-      ${almost.length ? `<ul class="combo-list">${almost.slice(0, 10).map((c) => comboRow(c, c.missing)).join('')}</ul>
-        ${almost.length > 10 ? `<p class="hint small">… und ${almost.length - 10} weitere.</p>` : ''}` : '<p class="hint">Keine.</p>'}`;
+      ${almost.length ? `<ul class="combo-list">${almost.slice(0, state.combosAll ? 10 : 5).map((c) => comboRow(c, c.missing)).join('')}</ul>
+        ${almost.length > 5 ? `<div class="actions"><button type="button" class="small" data-combos-all>${state.combosAll
+          ? 'Weniger anzeigen' : `Weitere ${Math.min(10, almost.length) - 5} anzeigen`}</button>
+          ${state.combosAll && almost.length > 10 ? `<span class="hint small">… und ${almost.length - 10} seltenere, die hier nicht aufgeführt sind.</span>` : ''}</div>` : ''}`
+        : '<p class="hint">Keine.</p>'}`;
   }
+  // „Fehlt nur eine Karte“: zuerst 5, auf Knopfdruck bis zu 10
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('[data-combos-all]')) return;
+    state.combosAll = !state.combosAll;
+    renderCombos();
+  });
 
   // ---------- Statistik ----------
   function renderStats() {

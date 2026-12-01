@@ -15,6 +15,7 @@
     <nav class="view-tabs" id="viewTabs" hidden>
       <button type="button" data-view="analysis">Analyse</button>
       <button type="button" data-view="collection">Sammlung</button>
+      <button type="button" class="tr-btn" data-transfer title="Decks und Sammlung auf ein anderes Gerät übertragen oder als Datei sichern" aria-label="Übertragen und Sichern">⇄</button>
     </nav>
   </header>
 
@@ -29,6 +30,10 @@
         <span class="tile-icon" aria-hidden="true">📦</span>
         <span class="tile-title">Meine Sammlung</span>
         <span class="tile-text">Sammlung importieren und herausfinden, welche Commander-Decks du daraus bauen kannst.</span>
+      </button>
+      <button type="button" class="tile tile-small" data-transfer>
+        <span class="tile-title">⇄ Übertragen &amp; Sichern</span>
+        <span class="tile-text">Decks und Sammlung per Link auf ein anderes Gerät bringen oder als Datei sichern – ohne Konto.</span>
       </button>
     </section>
 
@@ -69,6 +74,11 @@
   </footer>
 
   <div id="hoverPreview" hidden></div>
+
+  <dialog id="transferDialog" class="transfer-dialog">
+    <button class="dialog-close" type="button" aria-label="Schließen">×</button>
+    <div id="transferBody"></div>
+  </dialog>
 
   <dialog id="cardDialog">
     <button class="dialog-close" type="button" aria-label="Schließen">×</button>

@@ -1214,6 +1214,37 @@
     ].filter((x) => x !== null).join('\n')).join('\n') + '\n';
   }
 
+  // Sicherung „Übertragen & Sichern“: wie der Deck-Export, dazu optional die Sammlung als eigener Block
+  //   // === Sammlung: Dateiname ===
+  //   // Importiert: 2026-12-01
+  //   1 Karte (SET) 123 *F*
+  const COL_HEADER_RE = /^\/\/\s*===\s*Sammlung:\s*(.*?)\s*===\s*$/;
+
+  function collectionToText(col) {
+    const fin = (f) => (f === 'foil' ? ' *F*' : f === 'etched' ? ' *E*' : '');
+    return [
+      '',
+      `// === Sammlung: ${String(col.name || 'Sammlung').replace(/\n/g, ' ')} ===`,
+      `// Importiert: ${new Date(col.importedAt || Date.now()).toISOString().slice(0, 10)}`,
+      ...col.entries.map((e) => `${e.qty} ${e.name}${e.set ? ` (${String(e.set).toUpperCase()})${e.cn ? ' ' + e.cn : ''}` : ''}${fin(e.finish)}`),
+    ].join('\n') + '\n';
+  }
+
+  // Teilt eine Sicherung in Deck-Teil und Sammlungs-Teil
+  function splitBackup(text) {
+    const lines = String(text).replace(/^﻿/, '').split(/\r?\n/);
+    const deckLines = [];
+    let col = null;
+    for (const line of lines) {
+      const c = line.match(COL_HEADER_RE);
+      if (c) { col = { name: c[1] || 'Sammlung', lines: [] }; continue; }
+      if (col && DECK_HEADER_RE.test(line)) { deckLines.push(line); col.done = true; continue; }
+      if (col && !col.done) { if (!/^\s*\/\//.test(line)) col.lines.push(line); continue; }
+      deckLines.push(line);
+    }
+    return { deckText: deckLines.join('\n'), col: col && col.lines.some((l) => l.trim()) ? col : null };
+  }
+
   // Liest eine Exportdatei – oder eine einfache Deckliste (z. B. Moxfield-Export) ohne Kopfzeilen
   function textToDecks(text, fallbackName) {
     const lines = String(text).replace(/^﻿/, '').split(/\r?\n/);
@@ -1258,20 +1289,42 @@
     const reader = new FileReader();
     reader.onload = () => {
       const raw = String(reader.result || '');
-      if (/\u0000/.test(raw)) { setStatus('Das ist keine Textdatei.', 'error'); return; }
+      if (/\u0000/.test(raw)) { report('Das ist keine Textdatei.', 'error'); return; }
       const fallbackName = file.name.replace(/\.[^.]+$/, '').replace(/^(edh-brewery|deckanalyse)-/i, '').replace(/[-_]+/g, ' ').trim() || 'Importiertes Deck';
-      const valid = textToDecks(raw, fallbackName);
-      if (!valid.length) { setStatus('In der Datei wurde keine Deckliste gefunden.', 'error'); return; }
-      const looksLikeDeck = valid.every((d) => d.text.split(/\r?\n/).some((l) => /^\s*\d+\s*x?\s+\S/.test(l) || /^[A-Z][^\n]{2,}$/.test(l.trim())));
-      if (!looksLikeDeck) { setStatus('Die Datei enthält keine erkennbare Deckliste.', 'error'); return; }
+      applyBackup(raw, fallbackName);
+    };
+    reader.onerror = () => report('Die Datei konnte nicht gelesen werden.', 'error');
+    reader.readAsText(file);
+  }
 
-      const decks = load(DECKS_KEY, []);
-      const sameName = valid.filter((d) => decks.some((x) => x.name === d.name));
-      if (sameName.length && !confirm(`${sameName.length} Deck(s) gibt es schon mit gleichem Namen (z. B. „${sameName[0].name}“).\nMit der importierten Version überschreiben?`)) {
-        setStatus('Import abgebrochen.', '');
-        return;
-      }
-      let added = 0, replaced = 0;
+  // Meldung im Analyse-Bereich und – falls offen – im Dialog „Übertragen & Sichern“
+  function report(msg, kind) {
+    setStatus(msg, kind);
+    const t = document.getElementById('transferStatus');
+    if (t) { t.textContent = msg; t.className = 'status' + (kind ? ' ' + kind : ''); }
+  }
+
+  // Sicherung (Datei oder Link) übernehmen: Decks hinzufügen/überschreiben, Sammlung ersetzen – nach einer Rückfrage
+  function applyBackup(raw, fallbackName, source) {
+    const { deckText, col } = splitBackup(raw);
+    let valid = deckText.trim() ? textToDecks(deckText, fallbackName) : [];
+    const looksLikeDeck = (d) => d.text.split(/\r?\n/).some((l) => /^\s*\d+\s*x?\s+\S/.test(l) || /^[A-Z][^\n]{2,}$/.test(l.trim()));
+    valid = valid.filter(looksLikeDeck);
+    const colEntries = col && DA.collection ? DA.collection.parse(col.lines.join('\n')) : [];
+    if (!valid.length && !colEntries.length) { report(`In ${source || 'der Datei'} wurde keine Deckliste und keine Sammlung gefunden.`, 'error'); return false; }
+
+    const decks = load(DECKS_KEY, []);
+    const sameName = valid.filter((d) => decks.some((x) => x.name === d.name));
+    const hasCol = !!(DA.collection && DA.collection.get());
+    const parts = [];
+    if (valid.length) parts.push(`• ${valid.length === 1 ? '1 Deck' : valid.length + ' Decks'}${sameName.length ? ` – ${sameName.length} davon gibt es schon und werden überschrieben (z. B. „${sameName[0].name}“)` : ''}`);
+    if (colEntries.length) parts.push(`• Sammlung mit ${colEntries.reduce((s, e) => s + e.qty, 0)} Karten${hasCol ? ' – ersetzt deine bisherige Sammlung' : ''}`);
+    const needAsk = source || sameName.length || (colEntries.length && hasCol);
+    if (needAsk && !confirm(`${source ? 'Aus dem Link übernehmen?' : 'Aus der Datei übernehmen?'}\n\n${parts.join('\n')}`)) {
+      report('Übernahme abgebrochen.', '');
+      return false;
+    }
+    let added = 0, replaced = 0;
       for (const d of valid) {
         const entry = {
           id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -1285,14 +1338,155 @@
         if (idx >= 0) { entry.id = decks[idx].id; decks[idx] = entry; replaced++; }
         else { decks.unshift(entry); added++; }
       }
+    if (valid.length) {
       store(DECKS_KEY, decks);
       renderSaved();
       $('#savedBox').open = true;
-      setStatus(`Import fertig: ${added} neu${replaced ? `, ${replaced} überschrieben` : ''}.`, 'ok');
-    };
-    reader.onerror = () => setStatus('Die Datei konnte nicht gelesen werden.', 'error');
-    reader.readAsText(file);
+    }
+    let colMsg = '';
+    if (colEntries.length) {
+      try {
+        DA.collection.save(colEntries, col.name);
+        if (DA.sammlung && DA.sammlung.reload) DA.sammlung.reload();
+        colMsg =` Sammlung übernommen (${colEntries.reduce((s, e) => s + e.qty, 0)} Karten).`;
+      } catch (e) { colMsg = ' Sammlung: ' + e.message; }
+    }
+    if ($('#transferDialog').open) renderTransfer();   // Zahlen im Dialog aktualisieren
+    report(`Übernommen: ${valid.length ? `${added} Deck(s) neu${replaced ? `, ${replaced} überschrieben` : ''}.` : ''}${colMsg}`.replace(': .', ':'), 'ok');
+    return true;
   }
+
+  // ---------- Übertragen & Sichern (Link oder Datei, ohne Konto) ----------
+  // Der Link enthält alle Daten im Teil nach „#“ – dieser Teil wird vom Browser nie an einen Server geschickt.
+  const ONLINE_URL = 'https://enika44.github.io/edh-brewery/';
+  const LINK_KEY = 'b';
+  const WHATSAPP_MAX = 60000;      // längere Nachrichten schneidet WhatsApp ab
+
+  const b64url = (bytes) => {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const fromB64url = (s) => {
+    const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  async function packText(text) {
+    const raw = new TextEncoder().encode(text);
+    if (typeof CompressionStream === 'undefined') return 'u' + b64url(raw);
+    const buf = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+    return 'z' + b64url(new Uint8Array(buf));
+  }
+  async function unpackText(s) {
+    const bytes = fromB64url(s.slice(1));
+    if (s[0] === 'u') return new TextDecoder().decode(bytes);
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Response(stream).text();
+  }
+
+  function backupText(withDecks, withCol) {
+    const decks = withDecks ? load(DECKS_KEY, []) : [];
+    const col = withCol && DA.collection ? DA.collection.get() : null;
+    let t = decks.length ? decksToText(decks) : `// EDH Brewery – Sicherung vom ${new Date().toLocaleDateString('de-AT')}\n`;
+    if (col) t += collectionToText(col);
+    return { text: t, decks: decks.length, cards: col ? col.entries.reduce((s, e) => s + e.qty, 0) : 0 };
+  }
+
+  function transferChoice() {
+    const d = $('#trDecks'), c = $('#trCol');
+    return { decks: !d || d.checked, col: !c || c.checked };
+  }
+
+  function renderTransfer() {
+    const body = $('#transferBody');
+    if (!body) return;
+    const decks = load(DECKS_KEY, []);
+    const col = DA.collection ? DA.collection.get() : null;
+    const cards = col ? col.entries.reduce((s, e) => s + e.qty, 0) : 0;
+    body.innerHTML = `
+      <h3>Übertragen &amp; Sichern</h3>
+      <p class="hint">Bring deine gespeicherten Decks und deine Sammlung auf ein anderes Gerät – ohne Konto. Die Daten stecken im Link bzw. in der Datei und werden nirgendwo hochgeladen.</p>
+      <div class="tr-what">
+        <label><input type="checkbox" id="trDecks" ${decks.length ? 'checked' : 'disabled'}> Gespeicherte Decks (${decks.length})</label>
+        <label><input type="checkbox" id="trCol" ${cards ? 'checked' : 'disabled'}> Sammlung (${cards} Karten)</label>
+      </div>
+      <h4>Auf ein anderes Gerät</h4>
+      <p class="hint small">Link erzeugen, <b>an dich selbst</b> schicken (z. B. WhatsApp, Mail) und auf dem anderen Gerät öffnen. Wer den Link hat, kann die Daten übernehmen.</p>
+      <div class="actions">
+        <button type="button" class="primary" data-tr="link" ${decks.length || cards ? '' : 'disabled'}>Link erzeugen</button>
+      </div>
+      <div id="trLinkBox" hidden>
+        <textarea id="trLink" readonly rows="3"></textarea>
+        <div class="actions">
+          <button type="button" data-tr="copy">Link kopieren</button>
+          ${navigator.share ? '<button type="button" data-tr="share">Teilen …</button>' : ''}
+          <span class="hint small" id="trLinkInfo"></span>
+        </div>
+      </div>
+      <h4>Als Datei sichern</h4>
+      <p class="hint small">Eine Textdatei mit Decks und Sammlung – zum Aufheben oder Übertragen. „Datei einlesen …“ übernimmt sie wieder (auch einzelne Deck-Exporte).</p>
+      <div class="actions">
+        <button type="button" data-tr="save" ${decks.length || cards ? '' : 'disabled'}>Als Datei speichern</button>
+        <button type="button" data-tr="open">Datei einlesen …</button>
+      </div>
+      <p class="status" id="transferStatus" role="status" aria-live="polite"></p>`;
+  }
+
+  async function makeLink() {
+    const ch = transferChoice();
+    const b = backupText(ch.decks, ch.col);
+    if (!b.decks && !b.cards) { report('Bitte Decks und/oder Sammlung auswählen.', 'error'); return; }
+    const base = location.protocol === 'file:' ? ONLINE_URL : location.origin + location.pathname;
+    const link = base + '#' + LINK_KEY + '=' + await packText(b.text);
+    $('#trLink').value = link;
+    $('#trLinkBox').hidden = false;
+    $('#trLinkInfo').textContent = `${link.length.toLocaleString('de-AT')} Zeichen` +
+      (link.length > WHATSAPP_MAX ? ' – zu lang für WhatsApp, besser per Mail schicken oder als Datei sichern.' : '');
+    report('', '');
+  }
+
+  async function copyLink() {
+    const v = $('#trLink').value;
+    try { await navigator.clipboard.writeText(v); report('Link kopiert – jetzt an dich selbst schicken und auf dem anderen Gerät öffnen.', 'ok'); }
+    catch (e) { $('#trLink').select(); report('Kopieren nicht möglich – bitte den Link markieren und kopieren.', 'error'); }
+  }
+
+  function openTransfer() {
+    renderTransfer();
+    $('#transferDialog').showModal();
+  }
+
+  // Link beim Öffnen der Seite übernehmen
+  async function checkLinkImport() {
+    const m = location.hash.match(new RegExp('^#' + LINK_KEY + '=([A-Za-z0-9_-]+)$'));
+    if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);   // Daten aus der Adresszeile entfernen
+    let text;
+    try { text = await unpackText(m[1]); }
+    catch (e) { alert('Der Link ist unvollständig oder beschädigt. Bitte ganz kopieren oder als Datei übertragen.'); return; }
+    if (applyBackup(text, 'Übertragenes Deck', 'dem Link')) {
+      alert('Übernommen! ' + $('#status').textContent.replace(/^Übernommen:\s*/, '') + '\n\nDie Decks findest du unter Analyse → „Gespeicherte Decks“, die Sammlung unter „Sammlung“.');
+    }
+  }
+
+  document.addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-transfer]')) { ev.preventDefault(); openTransfer(); return; }
+    const b = ev.target.closest('[data-tr]');
+    if (!b) return;
+    const what = b.dataset.tr;
+    if (what === 'link') makeLink();
+    else if (what === 'copy') copyLink();
+    else if (what === 'share') navigator.share({ title: 'EDH Brewery – Übertragung', url: $('#trLink').value }).catch(() => {});
+    else if (what === 'save') {
+      const ch = transferChoice();
+      const bk = backupText(ch.decks, ch.col);
+      if (!bk.decks && !bk.cards) { report('Bitte Decks und/oder Sammlung auswählen.', 'error'); return; }
+      download(`edh-brewery-sicherung-${new Date().toISOString().slice(0, 10)}.txt`, bk.text);
+      report(`Gesichert: ${bk.decks} Deck(s)${bk.cards ? `, Sammlung mit ${bk.cards} Karten` : ''}.`, 'ok');
+    } else if (what === 'open') $('#importFile').click();
+  });
 
   $('#exportAllBtn').addEventListener('click', () => {
     const decks = load(DECKS_KEY, []);
@@ -1467,4 +1661,9 @@
   applyCollapsed();
   renderSaved();
   showView('start');
+  const trDialog = $('#transferDialog');
+  trDialog.querySelector('.dialog-close').addEventListener('click', () => trDialog.close());
+  trDialog.addEventListener('click', (ev) => { if (ev.target === trDialog) trDialog.close(); });
+  checkLinkImport();
+  window.addEventListener('hashchange', checkLinkImport);   // Link in einem schon offenen Tab
 })();

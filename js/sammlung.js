@@ -442,5 +442,11 @@ DA.sammlung = (function () {
     else render();
   }
 
-  return { show };
+  // Sammlung wurde von außen ersetzt (z. B. „Übertragen & Sichern“): neu laden, wenn der Bereich offen ist
+  function reload() {
+    Object.assign(st, { rows: null, finder: null, draft: null });
+    if (st.built && !$('#collectionView').hidden) show();
+  }
+
+  return { show, reload };
 })();

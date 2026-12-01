@@ -69,6 +69,17 @@ button.tile {
   background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--text);
 }
 button.tile:hover { border-color: var(--accent); background: var(--panel); }
+button.tile.tile-small { grid-column: 1 / -1; padding: 14px 24px; }
+button.tile.tile-small .tile-title { font-size: 16px; }
+.view-tabs .tr-btn { padding: 5px 11px; font-size: 15px; }
+
+/* Übertragen & Sichern */
+.transfer-dialog { max-width: 560px; width: calc(100% - 32px); box-sizing: border-box; overflow-x: hidden; }
+.transfer-dialog textarea { box-sizing: border-box; width: 100%; }
+.transfer-dialog h3 { margin: 0 0 6px; font-size: 18px; }
+.transfer-dialog h4 { margin: 16px 0 4px; font-size: 14px; }
+.transfer-dialog textarea { min-height: 70px; font-size: 12px; word-break: break-all; }
+.tr-what { display: grid; gap: 4px; margin: 8px 0; }
 .tile-icon { font-size: 34px; line-height: 1; }
 .tile-title { font-size: 20px; font-weight: 650; }
 .tile-text { color: var(--muted); }

@@ -101,7 +101,19 @@ button.tile.tile-small .tile-title { font-size: 16px; }
 .card-fb { margin: 10px 0 0; font-size: 13px; }
 .card-fb a { color: var(--muted); }
 .card-fb a:hover { color: var(--accent); }
-.tile-icon { font-size: 34px; line-height: 1; }
+.tile-icon { font-size: 34px; line-height: 1; color: var(--accent); }
+
+/* Symbole (Lucide, js/icons.js): Größe = Schriftgröße, Farbe = Textfarbe */
+.ic { width: 1em; height: 1em; vertical-align: -.14em; flex-shrink: 0; }
+.tile-title .ic { color: var(--accent); }
+.view-tabs .tr-btn .ic { width: 18px; height: 18px; vertical-align: -4px; }
+.start-links .ic { vertical-align: -.16em; }
+.dialog-close .ic { width: 22px; height: 22px; color: var(--muted); }
+.dialog-close:hover .ic { color: var(--text); }
+.ic.foil { color: var(--muted); width: .9em; height: .9em; }
+.own .ic { width: .95em; height: .95em; vertical-align: -.12em; }
+.st .ic { vertical-align: -.16em; }
+.card-fb .ic, .help-a .ic { vertical-align: -.16em; }
 .tile-title { font-size: 20px; font-weight: 650; }
 .tile-text { color: var(--muted); }
 
@@ -171,12 +183,26 @@ main {
 
 /* Zuklappbare Bereiche: Klick auf die Überschrift */
 #inputPanel h2, #powerPanel h2, #comboPanel h2, #statsPanel h2, #synergyPanel h2, #budgetPanel h2, #feedbackPanel h2, #listPanel h2 { cursor: pointer; user-select: none; }
+/* Aufklapp-Pfeil: Lucide „chevron-down“ als Maske, Farbe = gedämpfte Textfarbe */
 #feedbackPanel h2::before,
-#inputPanel h2::before, #powerPanel h2::before, #comboPanel h2::before, #statsPanel h2::before, #synergyPanel h2::before, #budgetPanel h2::before, #listPanel h2::before {
-  content: "▾"; display: inline-block; width: 1em; color: var(--muted); transition: transform .15s;
+#inputPanel h2::before, #powerPanel h2::before, #comboPanel h2::before, #statsPanel h2::before, #synergyPanel h2::before, #budgetPanel h2::before, #listPanel h2::before,
+.panel.collapsible h2::before {
+  content: ""; display: inline-block; width: .9em; height: .9em; margin-right: .3em; vertical-align: -.08em;
+  background: var(--muted); transition: transform .15s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .panel.collapsible h2 { cursor: pointer; user-select: none; }
-.panel.collapsible h2::before { content: "▾"; display: inline-block; width: 1em; color: var(--muted); transition: transform .15s; }
+/* gleiche Pfeile auch bei allen Aufklapp-Zeilen (<details>) statt der Browser-Dreiecke */
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::before {
+  content: ""; display: inline-block; width: .85em; height: .85em; margin-right: .35em; vertical-align: -.06em;
+  background: var(--muted); transform: rotate(-90deg); transition: transform .15s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+details[open] > summary::before { transform: none; }
 .panel.collapsed h2::before { transform: rotate(-90deg); }
 .panel.collapsed > :not(:first-child) { display: none !important; }
 .panel.collapsed h2 { margin-bottom: 0; }

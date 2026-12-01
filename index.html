@@ -3,42 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EDH Brewery</title>
+  <title>EDH Bakery</title>
   <meta name="description" content="Commander-Decks unter der Lupe: Synergie, Budget, Powerlevel und Kombos für Magic: The Gathering Commander-Decks – und passende Commander aus der eigenen Sammlung.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='12' y='18' width='30' height='38' rx='5' fill='%237a4fd0'/%3E%3Cpath d='M42 26h6a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-6' fill='none' stroke='%237a4fd0' stroke-width='5'/%3E%3Cpath d='M10 20c0-6 5-10 10-9 2-4 8-5 11-2 3-3 9-2 11 2 4 0 6 4 5 9z' fill='%23e9e1fb'/%3E%3Crect x='19' y='28' width='4' height='20' rx='2' fill='%23ffffff' opacity='.5'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a4fd0' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 10a2.5 2.5 0 0 1-2.4-3H18a2.95 2.95 0 0 1-2.6-4.4 10 10 0 1 0 6.3 7.1c-.3.2-.8.3-1.2.3'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="topbar">
-    <h1><a href="#" data-view="start" title="Zur Startseite">EDH Brewery</a></h1>
+    <h1><a href="#" data-view="start" title="Zur Startseite">EDH Bakery</a></h1>
     <span class="sub">Commander-Decks unter der Lupe</span>
     <nav class="view-tabs" id="viewTabs" hidden>
       <button type="button" data-view="analysis">Analyse</button>
       <button type="button" data-view="collection">Sammlung</button>
-      <button type="button" class="tr-btn" data-transfer title="Decks und Sammlung auf ein anderes Gerät übertragen oder als Datei sichern" aria-label="Übertragen und Sichern">⇄</button>
-      <button type="button" class="tr-btn" data-help title="Hilfe und häufige Fragen" aria-label="Hilfe und FAQ">?</button>
-      <button type="button" class="tr-btn" data-feedback title="Feedback geben" aria-label="Feedback geben">💬</button>
+      <button type="button" class="tr-btn" data-transfer title="Decks und Sammlung auf ein anderes Gerät übertragen oder als Datei sichern" aria-label="Übertragen und Sichern"><i data-icon="arrow-right-left"></i></button>
+      <button type="button" class="tr-btn" data-help title="Hilfe und häufige Fragen" aria-label="Hilfe und FAQ"><i data-icon="circle-question-mark"></i></button>
+      <button type="button" class="tr-btn" data-feedback title="Feedback geben" aria-label="Feedback geben"><i data-icon="message-circle-text"></i></button>
     </nav>
   </header>
 
   <main>
     <section id="startView" class="start-view">
       <button type="button" class="tile" data-view="analysis">
-        <span class="tile-icon" aria-hidden="true">🔍</span>
+        <span class="tile-icon" aria-hidden="true"><i data-icon="chart-network"></i></span>
         <span class="tile-title">Deck analysieren</span>
         <span class="tile-text">Deckliste aus Moxfield einfügen und bewerten lassen: Synergie, Budget, Powerlevel, Kombos.</span>
       </button>
       <button type="button" class="tile" data-view="collection">
-        <span class="tile-icon" aria-hidden="true">📦</span>
+        <span class="tile-icon" aria-hidden="true"><i data-icon="layers"></i></span>
         <span class="tile-title">Meine Sammlung</span>
         <span class="tile-text">Sammlung importieren und herausfinden, welche Commander-Decks du daraus bauen kannst.</span>
       </button>
       <button type="button" class="tile tile-small" data-transfer>
-        <span class="tile-title">⇄ Übertragen &amp; Sichern</span>
+        <span class="tile-title"><i data-icon="arrow-right-left"></i> Übertragen &amp; Sichern</span>
         <span class="tile-text">Decks und Sammlung per Link auf ein anderes Gerät bringen oder als Datei sichern – ohne Konto.</span>
       </button>
       <p class="start-links">
-        <a href="#" data-help>Hilfe &amp; häufige Fragen</a> · <a href="#" data-feedback>💬 Feedback geben</a>
+        <a href="#" data-help><i data-icon="circle-question-mark"></i> Hilfe &amp; häufige Fragen</a> · <a href="#" data-feedback><i data-icon="message-circle-text"></i> Feedback geben</a>
       </p>
     </section>
 
@@ -81,25 +81,26 @@
   <div id="hoverPreview" hidden></div>
 
   <dialog id="helpDialog" class="transfer-dialog help-dialog">
-    <button class="dialog-close" type="button" aria-label="Schließen">×</button>
+    <button class="dialog-close" type="button" aria-label="Schließen"><i data-icon="circle-x"></i></button>
     <div id="helpBody"></div>
   </dialog>
 
   <dialog id="feedbackDialog" class="transfer-dialog">
-    <button class="dialog-close" type="button" aria-label="Schließen">×</button>
+    <button class="dialog-close" type="button" aria-label="Schließen"><i data-icon="circle-x"></i></button>
     <div id="feedbackBody"></div>
   </dialog>
 
   <dialog id="transferDialog" class="transfer-dialog">
-    <button class="dialog-close" type="button" aria-label="Schließen">×</button>
+    <button class="dialog-close" type="button" aria-label="Schließen"><i data-icon="circle-x"></i></button>
     <div id="transferBody"></div>
   </dialog>
 
   <dialog id="cardDialog">
-    <button class="dialog-close" type="button" aria-label="Schließen">×</button>
+    <button class="dialog-close" type="button" aria-label="Schließen"><i data-icon="circle-x"></i></button>
     <div id="cardDialogBody"></div>
   </dialog>
 
+  <script src="js/icons.js"></script>
   <script src="js/parser.js"></script>
   <script src="js/scryfall.js"></script>
   <script src="js/edhrec.js"></script>

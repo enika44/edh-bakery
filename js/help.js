@@ -50,7 +50,7 @@ DA.help = (function () {
     ['Sammlung', 'Wie importiere ich meine Sammlung?',
       `<p><b>Moxfield</b>: Collection → Export → als CSV herunterladen. <b>ManaBox</b>: Sammlung → Export als CSV.
        Dann unter <b>Sammlung</b> → „Sammlung importieren …“ die Datei wählen – das Format wird automatisch erkannt. Ein neuer Import ersetzt die bisherige Sammlung.</p>
-       <p>Ist eine Sammlung importiert, zeigt die Analyse ✓ bei Karten, die du hast, und „Noch zu kaufen“ beim Deckwert.</p>`],
+       <p>Ist eine Sammlung importiert, zeigt die Analyse ${DA.icon('circle-check-big', 'own')} bei Karten, die du hast, und „Noch zu kaufen“ beim Deckwert.</p>`],
     ['Sammlung', 'Wie findet der Commander-Finder passende Commander?',
       `<p>Er schaut bei EDHREC nach, in welchen Commander-Decks deine besonderen Karten oft gespielt werden, und vergleicht die häufigsten Treffer
        (plus deine eigenen legendären Kreaturen) mit deiner ganzen Sammlung. <b>Passung</b> = wie viel der wichtigsten Karten dieses Commanders du schon besitzt.</p>`],
@@ -65,19 +65,19 @@ DA.help = (function () {
     ['Geräte & Daten', 'Warum sind meine Decks am Handy (oder in der Datei) nicht da?',
       `<p>Decks und Sammlung werden <b>im jeweiligen Browser</b> gespeichert – pro Gerät, Browser und Adresse getrennt. Handy und PC haben also jeweils eigene Daten.</p>`],
     ['Geräte & Daten', 'Wie übertrage ich Decks und Sammlung auf ein anderes Gerät?',
-      `<p>Über <b>⇄ Übertragen &amp; Sichern</b> (oben rechts oder auf der Startseite): <b>Link erzeugen</b>, an dich selbst schicken (als Nachricht oder Mail) und auf dem
+      `<p>Über <b>${DA.icon('arrow-right-left')} Übertragen &amp; Sichern</b> (oben rechts oder auf der Startseite): <b>Link erzeugen</b>, an dich selbst schicken (als Nachricht oder Mail) und auf dem
        anderen Gerät öffnen – oder <b>Als Datei speichern</b> und dort einlesen. Öffnet die Nachrichten-App den Link in einem eigenen Fenster, besser „In Safari/Chrome öffnen“ wählen.</p>`],
     ['Geräte & Daten', 'Wo werden meine Daten gespeichert – sieht sie jemand?',
       `<p>Nur in deinem Browser. Es gibt keinen eigenen Server und kein Konto. Für Kartendaten fragt die App bei <b>Scryfall</b>, <b>EDHREC</b> und
        ggf. <b>Commander Spellbook</b> nach – diese Dienste sehen, welche Karten abgefragt werden, sonst nichts.</p>`],
 
     ['Sonstiges', 'Ist die App kostenlos? Brauche ich ein Konto?',
-      `<p>Ja, kostenlos – und ohne Konto. EDH Brewery ist ein inoffizielles Fan-Projekt und nicht mit Wizards of the Coast verbunden.</p>`],
+      `<p>Ja, kostenlos – und ohne Konto. EDH Bakery ist ein inoffizielles Fan-Projekt und nicht mit Wizards of the Coast verbunden.</p>`],
     ['Sonstiges', 'Wie gebe ich Feedback oder melde einen Fehler?',
-      `<p>Über <b>Feedback geben</b> (Sprechblase oben rechts oder Link auf der Startseite): kurz beschreiben, was dir aufgefallen ist, <b>Text kopieren</b>
+      `<p>Über <b>Feedback geben</b> (${DA.icon('message-circle-text')} oben rechts oder Link auf der Startseite): kurz beschreiben, was dir aufgefallen ist, <b>Text kopieren</b>
        (oder am Handy <b>Teilen …</b>) und als Nachricht an den Entwickler schicken. Infos zum geladenen Deck und Gerät werden automatisch angehängt,
        auf Wunsch auch die ganze Deckliste.</p>
-       <p>Geht es um <b>eine bestimmte Karte</b>: Karte antippen und in den Details <b>„💬 Problem mit dieser Karte melden“</b> wählen –
+       <p>Geht es um <b>eine bestimmte Karte</b>: Karte antippen und in den Details <b>„${DA.icon('message-circle-text')} Problem mit dieser Karte melden“</b> wählen –
        dann wird gleich mitgeschickt, wo die Karte stand und wie die App sie eingeordnet hat.</p>
        <p><button type="button" class="small" data-feedback>Feedback geben</button></p>`],
   ];
@@ -148,7 +148,7 @@ DA.help = (function () {
 
   function feedbackText() {
     const txt = ($('#fbText').value || '').trim();
-    const L = ['🍺 EDH Brewery – Feedback', '', txt || '(kein Text)'];
+    const L = ['EDH Bakery – Feedback', '', txt || '(kein Text)'];
     const info = DA.app && DA.app.context ? DA.app.context() : {};
     if (cardCtx) {
       L.push('', '— Karte —');
@@ -169,7 +169,7 @@ DA.help = (function () {
     box.hidden = !cardCtx;
     box.innerHTML = cardCtx
       ? `<div><b>Betrifft:</b> ${esc(cardCtx.name)}${cardCtx.where ? ` <span class="hint">– ${esc(cardCtx.where)}</span>` : ''}</div>
-         <button type="button" class="small ghost" data-fb="nocard" title="Ohne Kartenbezug schreiben">✕</button>`
+         <button type="button" class="small ghost" data-fb="nocard" title="Ohne Kartenbezug schreiben" aria-label="Kartenbezug entfernen">${DA.icon('circle-x')}</button>`
       : '';
     const info = DA.app && DA.app.context ? DA.app.context() : {};
     $('#fbListWrap').hidden = !!cardCtx || !info.deckText;

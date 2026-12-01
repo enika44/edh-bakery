@@ -252,7 +252,7 @@ DA.sammlung = (function () {
               <span class="pr">${A().mana((x.card.colorIdentity || []).map((c) => '{' + c + '}').join(''))}</span></button>`
               : `<span class="nm">${esc(r.name)}</span>`}
             </div>
-            ${r.ownsCommander ? '<span class="badge pos" title="Diesen Commander hast du in der Sammlung">✓ vorhanden</span>' : ''}
+            ${r.ownsCommander ? `<span class="badge pos" title="Diesen Commander hast du in der Sammlung">${DA.icon('circle-check-big')} vorhanden</span>` : ''}
             <span class="hint small">${r.decks ? r.decks.toLocaleString('de-AT') + ' Decks auf ' : ''}<a href="https://edhrec.com/commanders/${esc(r.slug)}" target="_blank" rel="noopener">EDHREC</a></span></td>
           <td><div class="meter" title="${Math.round(r.score * 100)} %"><div style="width:${Math.round(r.score * 100)}%"></div></div>
             <span class="num">${Math.round(r.score * 100)} %</span></td>
@@ -368,7 +368,7 @@ DA.sammlung = (function () {
       <div class="panel-head"><h2>Deck-Entwurf: ${esc(name)}</h2>
         <button class="small" type="button" data-draft-close>Schließen</button></div>
       <div class="draft-head">
-        <ul class="syn-list draft-cmd">${cardRow('cmd', d.commander, d.cmdOwnedRow ? '✓ vorhanden' : 'fehlt · ' + eur(d.commander.eur))}</ul>
+        <ul class="syn-list draft-cmd">${cardRow('cmd', d.commander, d.cmdOwnedRow ? `<span class="own">${DA.icon('circle-check-big')}</span> vorhanden` : 'fehlt · ' + eur(d.commander.eur))}</ul>
         <div class="draft-opts"><span class="opt-title">Karten</span>
           <div class="seg">
             <button type="button" data-mode="fill" class="${d.mode === 'fill' ? 'on' : ''}" title="„Passt kaum“-Karten durch bessere, noch fehlende Karten ersetzen und Lücken füllen">Mit Verbesserungen</button>

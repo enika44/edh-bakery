@@ -60,7 +60,7 @@ DA.combos = (function () {
   }
 
   // Commander Spellbook direkt (vollständig, mit Voraussetzungen). Klappt im Browser nur,
-  // wenn die App über http://localhost läuft (Start-EDH-Brewery.bat) – sonst null.
+  // wenn die App über http://localhost läuft (Start-EDH-Bakery.bat) – sonst null.
   // Einstufungs-Kürzel von Spellbook. Angezeigt wird der Name; für das Powerlevel zählen nur
   // Ruthless/Spicy als „stark“ (Bracket 4+). Die übrigen Zahlen sind nur grobe Orientierung.
   const SB_TAGS = { R: ['Ruthless', '4-5'], S: ['Spicy', '4'], P: ['Powerful', '3'], O: ['Oddball', '3'], PA: ['Precon Appropriate', '2'], C: ['Casual', '2'], E: ['Exhibition', '1'] };

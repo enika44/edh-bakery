@@ -1,6 +1,8 @@
 // Oberfläche: Deck laden, Übersicht anzeigen, Decks speichern.
 (function () {
   const $ = (s) => document.querySelector(s);
+  if (DA.fillIcons) DA.fillIcons();   // Symbole im Seitengerüst einsetzen
+  const icon = (n, c) => (DA.icon ? DA.icon(n, c) : '');
   const DECKS_KEY = 'da.decks.v1';
   const LAST_KEY = 'da.last.v1';
   const COLOR_ORDER = ['W', 'U', 'B', 'R', 'G'];
@@ -141,7 +143,7 @@
   }
   const hasCollection = () => !!state.own;
   const isOwned = (card) => !!state.own && (isBasic(card) || state.own.has(DA.collection.keyName(card.name)));
-  const ownMark = (card) => (isOwned(card) && !isBasic(card) ?'<span class="own" title="In deiner Sammlung vorhanden">✓</span>' : '');
+  const ownMark = (card) => (isOwned(card) && !isBasic(card) ?`<span class="own" title="In deiner Sammlung vorhanden">${icon('circle-check-big')}</span>` : '');
 
   // Preis passend zur Ausführung (Foil/Etched), sonst die nächstbeste vorhandene
   function priceOf(r) {
@@ -331,7 +333,7 @@
             <div class="stat"><div class="label">Game Changer</div><div class="value">${gameChangers.length}</div></div>
           </div>
           ${warnings.length ? `<ul class="warnings">${warnings.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
-                            : `<p class="allgood">✓ Keine Regelprobleme gefunden.</p>`}
+                            : `<p class="allgood">${icon('circle-check-big')} Keine Regelprobleme gefunden.</p>`}
           ${state.notFound.length ? `<p class="notfound">Nicht gefunden: ${state.notFound.map(esc).join(', ')}</p>` : ''}
           ${noPrice.length ? `<p class="hint">Ohne Cardmarket-Preis: ${noPrice.map((r) => esc(r.card.name)).join(', ')}</p>` : ''}
         </div>
@@ -412,7 +414,7 @@
       }
 
       const data = {
-        title: `EDH Brewery – ${state.deckName || cmdNames.join(' & ')}`,
+        title: `EDH Bakery – ${state.deckName || cmdNames.join(' & ')}`,
         deckName: state.deckName, cmdNames, rows,
         cmdShort: cmdNames.map((n) => n.split(',')[0]).join(' & '),
         warnings: checks(rows, cmdRows, identity, total),
@@ -478,7 +480,7 @@
       try { document.execCommand('copy'); } catch (e2) { /* ignorieren */ }
       ta.remove();
     }
-    if (btn) { btn.textContent = 'Kopiert ✓'; setTimeout(() => { if ($(id)) $(id).textContent = label; }, 2000); }
+    if (btn) { btn.innerHTML = 'Kopiert ' + icon('circle-check-big'); setTimeout(() => { if ($(id)) $(id).textContent = label; }, 2000); }
   }
 
   // Karten aus erkannten Kombos – werden nie als Streich-Kandidat vorgeschlagen
@@ -562,7 +564,7 @@
     const sourceHint = source === 'spellbook'
       ? 'Vollständiger Abgleich mit Commander Spellbook.'
       : `Abgleich mit den ${state.combos.length} beliebtesten Kombos für diesen Commander und seine Farben (EDHREC). Seltene Kombos können fehlen.` +
-        (location.protocol === 'file:' && !window.DA_SINGLE ? ' Für den vollständigen Abgleich die App über <b>Start-EDH-Brewery.bat</b> starten.' : '');
+        (location.protocol === 'file:' && !window.DA_SINGLE ? ' Für den vollständigen Abgleich die App über <b>Start-EDH-Bakery.bat</b> starten.' : '');
     panel.innerHTML = `
       <h2>Kombos</h2>
       <p class="hint">${sourceHint}</p>
@@ -600,7 +602,7 @@
     // Funktionen mit Richtwert
     const funcHtml = Object.entries(DA.stats.TARGETS).map(([k, t]) => {
       const n = s.cats[k].length;
-      const st = t.noStatus ? '' : n < t.min ? '<span class="st low">▲ wenig</span>' : n > t.max ? '<span class="st high">● viel</span>' : '<span class="st ok">✓</span>';
+      const st = t.noStatus ? '' : n < t.min ? `<span class="st low">${icon('trending-down')} wenig</span>` : n > t.max ? `<span class="st high">${icon('trending-up')} viel</span>` : `<span class="st ok" title="passt">${icon('thumbs-up')}</span>`;
       const target = t.noStatus ? '' : t.max >= 99 ? `mind. ${t.min}` : `${t.min}–${t.max}`;
       return `<tr class="${t.sub ? 'sub' : ''}">
         <td><details><summary>${t.label}</summary>${t.hint ? `<div class="hint small">${t.hint}</div>` : ''}${chips(s.cats[k])}</details></td>
@@ -611,7 +613,7 @@
     // Hinweis bei Kontroll-Decks: genug Interaktion, aber kaum Antworten auf liegende Karten
     const T = DA.stats.TARGETS;
     const interactionHint = s.cats.interaction.length >= T.interaction.min && s.cats.removal.length < T.removal.min
-      ? `<p class="hint small warn-note">▲ Genug Interaktion, aber wenige Antworten auf bereits liegende Karten – ${T.removal.min - s.cats.removal.length} flexible Antwort(en) wie Bounce oder Removal mit Spontan-Tempo ergänzen.</p>`
+      ? `<p class="hint small warn-note">${icon('trending-down')} Genug Interaktion, aber wenige Antworten auf bereits liegende Karten – ${T.removal.min - s.cats.removal.length} flexible Antwort(en) wie Bounce oder Removal mit Spontan-Tempo ergänzen.</p>`
       : '';
 
     // Länder
@@ -630,7 +632,7 @@
         <td><div class="mini"><span style="width:${(share * 100).toFixed(1)}%"></span></div></td>
         <td class="n">${pct(share)}</td>
         <td class="n">${src} <span class="muted">(${pct(src / landTotal)})</span></td>
-        <td>${warn ? '<span class="st low">▲ wenige Quellen</span>' : ''}</td>
+        <td>${warn ? `<span class="st low">${icon('trending-down')} wenige Quellen</span>` : ''}</td>
       </tr>`;
     }).join('');
 
@@ -655,7 +657,7 @@
         <div class="box">
           <h3>Länder &amp; Farben</h3>
           <p class="landline"><b>${s.lands}</b> Länder${s.mdfcLands ? ` + ${s.mdfcLands} doppelseitige mit Land-Rückseite` : ''}
-            · Richtwert ${landTarget} ${landLow ? '<span class="st low">▲ wenig</span>' : '<span class="st ok">✓</span>'}</p>
+            · Richtwert ${landTarget} ${landLow ? `<span class="st low">${icon('trending-down')} wenig</span>` : `<span class="st ok" title="passt">${icon('thumbs-up')}</span>`}</p>
           ${identity.length ? `<table class="tbl"><thead><tr><th></th><th>Bedarf (Manasymbole)</th><th></th><th class="n">Länder-Quellen</th><th></th></tr></thead><tbody>${colorRows}</tbody></table>` : ''}
         </div>
         <div class="box">
@@ -881,7 +883,7 @@
           <span class="syn-text"><span class="nm">${esc(c.name)}</span><span class="badges">
             ${state.synLookup ? roleBadge(state.synLookup(c.name), c) : isStrong(c) ? roleBadge(null, c) : ''}
             ${it.tag ? `<span class="badge">${esc(it.tag.label)}</span>` : ''}
-            <span class="badge">${esc((c.set || '').toUpperCase())} #${esc(c.cn || '')}${r.finish !== 'nonfoil' ? ' ✦' : ''}</span>
+            <span class="badge">${esc((c.set || '').toUpperCase())} #${esc(c.cn || '')}${r.finish !== 'nonfoil' ? ' ' + icon('sparkles', 'foil') : ''}</span>
           </span></span>
           <span class="pr strong">${eur(it.price)}</span>
         </button>
@@ -900,8 +902,8 @@
       <h3>Alternativen für die teuersten Karten</h3>
       <p class="hint">Günstigere Karten mit derselben Funktion in den Farben des Commanders – höchstens ⅓ des Preises${state.maxPrice != null ? ` und max. ${eur(state.maxPrice)}` : ''}. Bei diesem Commander oft gespielte Karten stehen vorne.
         ${relCtx.allTypes ? `Stammeskarten bleiben erlaubt: ${esc(relCtx.allTypes)}.` : ''}
-        ${hasCollection() ? 'Alternativen aus deiner Sammlung (✓) stehen vorne.' : ''}</p>
-      ${hasCollection() ? `<p class="hint">✓ Karten aus deiner Sammlung brauchen keine Alternative – hier stehen nur die teuersten Karten, die du noch kaufen müsstest.</p>` : ''}
+        ${hasCollection() ? `Alternativen aus deiner Sammlung (${icon('circle-check-big', 'own')}) stehen vorne.` : ''}</p>
+      ${hasCollection() ? `<p class="hint">${icon('circle-check-big', 'own')} Karten aus deiner Sammlung brauchen keine Alternative – hier stehen nur die teuersten Karten, die du noch kaufen müsstest.</p>` : ''}
       <div class="budget-items">${itemsHtml || `<p class="hint">${hasCollection() ? 'Keine Karten ab 2 €, die dir noch fehlen.' : 'Keine Karten ab 2 € im Deck.'}</p>`}</div>`;
   }
 
@@ -1073,7 +1075,7 @@
         </div>
         <div>
           <h3>Reinnehmen?</h3>
-          <p class="hint">Oft gespielte Karten mit guter Synergie, die im Deck fehlen.${hasCollection() ? ' Karten aus deiner Sammlung (✓) stehen vorne.' : ''}</p>
+          <p class="hint">Oft gespielte Karten mit guter Synergie, die im Deck fehlen.${hasCollection() ? ` Karten aus deiner Sammlung (${icon('circle-check-big', 'own')}) stehen vorne.` : ''}</p>
           ${addsHtml}
         </div>
       </div>
@@ -1107,7 +1109,7 @@
     const ver = `${(c.set || '').toUpperCase()} #${c.cn || ''}`;
     return `<li><button class="card-row" type="button" data-card="${esc(r.id)}">
       <span class="qty">${r.qty}</span>
-      <span class="nm">${ownMark(c)}${esc(c.name)}${c.gameChanger ? '<span class="gc" title="Game Changer">GC</span>' : ''}<span class="ver${r.set && !r.exact ? ' inexact' : ''}" title="${esc(c.setName || '')}">${esc(ver)}${r.finish !== 'nonfoil' ? ' ✦' : ''}</span></span>
+      <span class="nm">${ownMark(c)}${esc(c.name)}${c.gameChanger ? '<span class="gc" title="Game Changer">GC</span>' : ''}<span class="ver${r.set && !r.exact ? ' inexact' : ''}" title="${esc(c.setName || '')}">${esc(ver)}${r.finish !== 'nonfoil' ? ' ' + icon('sparkles', 'foil') : ''}</span></span>
       <span class="mc">${mana(listCost(c))}</span>
       <span class="pr">${eur(p == null ? null : p * r.qty)}</span>
     </button></li>`;
@@ -1168,7 +1170,7 @@
             ${c.cardmarket ? `<a href="${esc(cardmarketUrl(c.cardmarket))}" target="_blank" rel="noopener">Cardmarket</a>` : ''}
             <a href="https://edhrec.com/cards/${edhrecSlug(c.name)}" target="_blank" rel="noopener">EDHREC</a>
           </div>
-          <p class="card-fb"><a href="#" data-card-feedback>💬 Problem mit dieser Karte melden</a></p>
+          <p class="card-fb"><a href="#" data-card-feedback>${icon('message-circle-text')} Problem mit dieser Karte melden</a></p>
         </div>
       </div>`;
     // Angaben für „Problem mit dieser Karte melden“: was hat die App zu dieser Karte angezeigt?
@@ -1254,7 +1256,7 @@
   //   // === Deck: Name ===
   //   // Commander: …   // Partner: …   // Thema: …   // Gespeichert: 2026-11-18
   //   <Deckliste>
-  // Zeilen mit // ignorieren Moxfield und EDH Brewery beim Einlesen der Liste.
+  // Zeilen mit // ignorieren Moxfield und EDH Bakery beim Einlesen der Liste.
   const DECK_HEADER_RE = /^\/\/\s*===\s*Deck:\s*(.*?)\s*===\s*$/;
   const META_RE = /^\/\/\s*(Commander|Partner|Thema|Gespeichert)\s*:\s*(.*?)\s*$/i;
 
@@ -1263,7 +1265,7 @@
   }
 
   function decksToText(decks) {
-    const head = `// EDH Brewery – Export vom ${new Date().toLocaleDateString('de-AT')} – ${decks.length === 1 ? '1 Deck' : decks.length + ' Decks'}\n`;
+    const head = `// EDH Bakery – Export vom ${new Date().toLocaleDateString('de-AT')} – ${decks.length === 1 ? '1 Deck' : decks.length + ' Decks'}\n`;
     return head + decks.map((d) => [
       '',
       `// === Deck: ${d.name.replace(/\n/g, ' ')} ===`,
@@ -1351,7 +1353,7 @@
     reader.onload = () => {
       const raw = String(reader.result || '');
       if (/\u0000/.test(raw)) { report('Das ist keine Textdatei.', 'error'); return; }
-      const fallbackName = file.name.replace(/\.[^.]+$/, '').replace(/^(edh-brewery|deckanalyse)-/i, '').replace(/[-_]+/g, ' ').trim() || 'Importiertes Deck';
+      const fallbackName = file.name.replace(/\.[^.]+$/, '').replace(/^(edh-bakery|edh-brewery|deckanalyse)-/i, '').replace(/[-_]+/g, ' ').trim() || 'Importiertes Deck';
       applyBackup(raw, fallbackName);
     };
     reader.onerror = () => report('Die Datei konnte nicht gelesen werden.', 'error');
@@ -1419,7 +1421,7 @@
 
   // ---------- Übertragen & Sichern (Link oder Datei, ohne Konto) ----------
   // Der Link enthält alle Daten im Teil nach „#“ – dieser Teil wird vom Browser nie an einen Server geschickt.
-  const ONLINE_URL = 'https://enika44.github.io/edh-brewery/';
+  const ONLINE_URL = 'https://enika44.github.io/edh-bakery/';
   const LINK_KEY = 'b';
   const MSG_MAX = 60000;           // längere Nachrichten schneiden manche Messenger ab
 
@@ -1450,7 +1452,7 @@
   function backupText(withDecks, withCol) {
     const decks = withDecks ? load(DECKS_KEY, []) : [];
     const col = withCol && DA.collection ? DA.collection.get() : null;
-    let t = decks.length ? decksToText(decks) : `// EDH Brewery – Sicherung vom ${new Date().toLocaleDateString('de-AT')}\n`;
+    let t = decks.length ? decksToText(decks) : `// EDH Bakery – Sicherung vom ${new Date().toLocaleDateString('de-AT')}\n`;
     if (col) t += collectionToText(col);
     return { text: t, decks: decks.length, cards: col ? col.entries.reduce((s, e) => s + e.qty, 0) : 0 };
   }
@@ -1543,19 +1545,19 @@
     const what = b.dataset.tr;
     if (what === 'link') makeLink();
     else if (what === 'copy') copyLink();
-    else if (what === 'share') navigator.share({ title: 'EDH Brewery – Übertragung', url: $('#trLink').value }).catch(() => {});
+    else if (what === 'share') navigator.share({ title: 'EDH Bakery – Übertragung', url: $('#trLink').value }).catch(() => {});
     else if (what === 'save') {
       const ch = transferChoice();
       const bk = backupText(ch.decks, ch.col);
       if (!bk.decks && !bk.cards) { report('Bitte Decks und/oder Sammlung auswählen.', 'error'); return; }
-      download(`edh-brewery-sicherung-${new Date().toISOString().slice(0, 10)}.txt`, bk.text);
+      download(`edh-bakery-sicherung-${new Date().toISOString().slice(0, 10)}.txt`, bk.text);
       report(`Gesichert: ${bk.decks} Deck(s)${bk.cards ? `, Sammlung mit ${bk.cards} Karten` : ''}.`, 'ok');
     } else if (what === 'open') $('#importFile').click();
   });
 
   $('#exportAllBtn').addEventListener('click', () => {
     const decks = load(DECKS_KEY, []);
-    if (decks.length) exportDecks(decks, `edh-brewery-decks-${new Date().toISOString().slice(0, 10)}.txt`);
+    if (decks.length) exportDecks(decks, `edh-bakery-decks-${new Date().toISOString().slice(0, 10)}.txt`);
   });
   $('#importBtn').addEventListener('click', () => $('#importFile').click());
   $('#importFile').addEventListener('change', (ev) => {
@@ -1591,7 +1593,7 @@
     const decks = load(DECKS_KEY, []);
     if (exportId) {
       const d = decks.find((x) => x.id === exportId);
-      if (d) exportDecks([d], `edh-brewery-${fileSafe(d.name)}.txt`);
+      if (d) exportDecks([d], `edh-bakery-${fileSafe(d.name)}.txt`);
       return;
     }
     if (loadId) {
@@ -1680,7 +1682,7 @@
   if (MOBILE_FILE) {
     const note = document.createElement('p');
     note.className = 'mobile-note';
-    note.innerHTML = '<b>Am Handy funktioniert diese Datei leider nicht.</b> Die Datei-Vorschau am Handy sperrt die Internetabfragen, die EDH Brewery für Kartendaten braucht. Bitte die Datei am PC oder Laptop öffnen.';
+    note.innerHTML = '<b>Am Handy funktioniert diese Datei leider nicht.</b> Die Datei-Vorschau am Handy sperrt die Internetabfragen, die EDH Bakery für Kartendaten braucht. Bitte die Datei am PC oder Laptop öffnen.';
     document.querySelector('main').prepend(note);
   }
   // ---------- Ansichten: Startseite · Analyse · Sammlung ----------

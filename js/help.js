@@ -75,7 +75,10 @@ DA.help = (function () {
       `<p>Ja, kostenlos – und ohne Konto. EDH Brewery ist ein inoffizielles Fan-Projekt und nicht mit Wizards of the Coast verbunden.</p>`],
     ['Sonstiges', 'Wie gebe ich Feedback oder melde einen Fehler?',
       `<p>Über <b>Feedback geben</b> (Sprechblase oben rechts oder Link auf der Startseite): kurz beschreiben, was dir aufgefallen ist, <b>Text kopieren</b>
-       (oder am Handy <b>Teilen …</b>) und als Nachricht an den Entwickler schicken. Infos zum geladenen Deck und Gerät werden automatisch angehängt.</p>
+       (oder am Handy <b>Teilen …</b>) und als Nachricht an den Entwickler schicken. Infos zum geladenen Deck und Gerät werden automatisch angehängt,
+       auf Wunsch auch die ganze Deckliste.</p>
+       <p>Geht es um <b>eine bestimmte Karte</b>: Karte antippen und in den Details <b>„💬 Problem mit dieser Karte melden“</b> wählen –
+       dann wird gleich mitgeschickt, wo die Karte stand und wie die App sie eingeordnet hat.</p>
        <p><button type="button" class="small" data-feedback>Feedback geben</button></p>`],
   ];
 
@@ -103,8 +106,10 @@ DA.help = (function () {
     $('#feedbackBody').innerHTML = `
       <h3>Feedback geben</h3>
       <p class="hint">Was ist dir aufgefallen – ein Fehler, eine seltsame Empfehlung, ein Wunsch? Kurz beschreiben, Text kopieren und als Nachricht an den Entwickler schicken. Am besten mit Kartenname.</p>
+      <div id="fbCard" class="fb-card" hidden></div>
       <textarea id="fbText" rows="5" placeholder="z. B. „Bei Glissa schlägt Budget für Bowmasters Plaguecrafter vor, das passt nicht …“"></textarea>
       <label class="small fb-ctx"><input type="checkbox" id="fbCtx" checked> Infos zum geladenen Deck und Gerät anhängen</label>
+      <label class="small fb-ctx" id="fbListWrap"><input type="checkbox" id="fbList"> Deckliste mitschicken <span class="hint">(z. B. bei Fragen zu Bracket, Statistik oder Kombos)</span></label>
       <div class="actions">
         <button type="button" class="primary" data-fb="copy">Text kopieren</button>
         ${navigator.share ? '<button type="button" data-fb="share">Teilen …</button>' : ''}
@@ -139,17 +144,38 @@ DA.help = (function () {
     return `${os} · ${br} · ${where}`;
   }
 
+  let cardCtx = null;     // Feedback zu einer bestimmten Karte (aus den Kartendetails)
+
   function feedbackText() {
     const txt = ($('#fbText').value || '').trim();
     const L = ['🍺 EDH Brewery – Feedback', '', txt || '(kein Text)'];
+    const info = DA.app && DA.app.context ? DA.app.context() : {};
+    if (cardCtx) {
+      L.push('', '— Karte —');
+      for (const [k, v] of cardCtx.lines) if (v) L.push(`${k}: ${v}`);
+    }
     if ($('#fbCtx').checked) {
-      const info = DA.app && DA.app.context ? DA.app.context() : {};
       L.push('', '— Infos —');
       if (info.deck) L.push('Deck: ' + info.deck);
-      if (info.view) L.push('Bereich: ' + info.view);
       L.push('Gerät: ' + device(), 'Version: ' + VERSION);
     }
+    if (!cardCtx && $('#fbList').checked && info.deckText) L.push('', '— Deckliste —', info.deckText);
     return L.join('\n');
+  }
+
+  // Kartenbezug anzeigen bzw. entfernen; „Deckliste mitschicken“ nur beim allgemeinen Feedback mit geladenem Deck
+  function updateFeedbackCtx() {
+    const box = $('#fbCard');
+    box.hidden = !cardCtx;
+    box.innerHTML = cardCtx
+      ? `<div><b>Betrifft:</b> ${esc(cardCtx.name)}${cardCtx.where ? ` <span class="hint">– ${esc(cardCtx.where)}</span>` : ''}</div>
+         <button type="button" class="small ghost" data-fb="nocard" title="Ohne Kartenbezug schreiben">✕</button>`
+      : '';
+    const info = DA.app && DA.app.context ? DA.app.context() : {};
+    $('#fbListWrap').hidden = !!cardCtx || !info.deckText;
+    $('#fbText').placeholder = cardCtx
+      ? `Was stimmt bei ${cardCtx.name} nicht? z. B. „ist bei diesem Commander eine Kernkarte, kein ‚Passt kaum‘“`
+      : 'z. B. „Bei Glissa schlägt Budget für Bowmasters Plaguecrafter vor, das passt nicht …“';
   }
 
   function status(msg, kind) {
@@ -181,10 +207,15 @@ DA.help = (function () {
   }
 
   // eigener Dialog „Feedback geben“ – der Text bleibt erhalten, bis er kopiert wurde
-  function openFeedback() {
+  // card: { name, where, lines: [[Bezeichnung, Wert], …] } oder leer (allgemeines Feedback)
+  function openFeedback(card) {
     if ($('#helpDialog').open) $('#helpDialog').close();
     if (!$('#feedbackBody').innerHTML) renderFeedback();
     else status('', '');
+    // neue Karte gewählt: alten Text nicht übernehmen, der gehörte zu etwas anderem
+    if ((card ? card.name : '') !== (cardCtx ? cardCtx.name : '')) $('#fbText').value = '';
+    cardCtx = card || null;
+    updateFeedbackCtx();
     $('#feedbackDialog').showModal();
     setTimeout(() => $('#fbText').focus(), 50);
   }
@@ -198,10 +229,13 @@ DA.help = (function () {
     $('#helpDialog').addEventListener('input', (ev) => { if (ev.target.id === 'helpSearch') filter(ev.target.value); });
     $('#feedbackDialog').addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-fb]');
-      if (b) { if (b.dataset.fb === 'copy') copyFeedback(); else shareFeedback(); }
+      if (!b) return;
+      if (b.dataset.fb === 'copy') copyFeedback();
+      else if (b.dataset.fb === 'share') shareFeedback();
+      else if (b.dataset.fb === 'nocard') { cardCtx = null; updateFeedbackCtx(); }
     });
     document.addEventListener('click', (ev) => {
-      if (ev.target.closest('[data-feedback]')) { ev.preventDefault(); openFeedback(); return; }
+      if (ev.target.closest('[data-feedback]')) { ev.preventDefault(); openFeedback(null); return; }
       if (ev.target.closest('[data-help]')) { ev.preventDefault(); open(); }
     });
   }

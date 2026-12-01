@@ -1168,10 +1168,67 @@
             ${c.cardmarket ? `<a href="${esc(cardmarketUrl(c.cardmarket))}" target="_blank" rel="noopener">Cardmarket</a>` : ''}
             <a href="https://edhrec.com/cards/${edhrecSlug(c.name)}" target="_blank" rel="noopener">EDHREC</a>
           </div>
+          <p class="card-fb"><a href="#" data-card-feedback>💬 Problem mit dieser Karte melden</a></p>
         </div>
       </div>`;
+    // Angaben für „Problem mit dieser Karte melden“: was hat die App zu dieser Karte angezeigt?
+    const cmdr = ext ? r.edhFor : [state.commander, state.partner].filter(Boolean).join(' + ');
+    const roleTxt = (ext ? r.edhFor : state.edh)
+      ? roleOf(e, c).label + (e ? ` · ${pct(e.inclusion)} der Decks · Syn. ${signedPct(e.synergy)}` : ' · nicht unter den meistgespielten Karten')
+      : '';
+    state.fbCard = {
+      name: c.name,
+      where: lastOrigin,
+      lines: [
+        ['Karte', c.name],
+        ['Gesehen bei', lastOrigin],
+        ['Commander', cmdr],
+        ['Etikett', roleTxt],
+        ['Druck', `${(c.set || '').toUpperCase()} #${c.cn || ''}${r.finish && r.finish !== 'nonfoil' ? ' · ' + finishLabel(r.finish) : ''} · ${eur(priceOf(r))}`],
+      ],
+    };
     $('#cardDialog').showModal();
   }
+
+  // Woher wurde eine Karte geöffnet? (für das Karten-Feedback) – beim Klick festhalten
+  let lastOrigin = '';
+  const PANEL_NAMES = {
+    powerPanel: 'Powerlevel', statsPanel: 'Statistik', synergyPanel: 'Synergie-Vorschläge', budgetPanel: 'Budget',
+    comboPanel: 'Kombos', listPanel: 'Kartenliste', feedbackPanel: 'Fazit',
+    colOverviewPanel: 'Sammlung – Übersicht', colFinderPanel: 'Commander-Finder', colDraftPanel: 'Deck-Entwurf',
+  };
+  function originOf(el) {
+    const panel = el.closest('.panel');
+    if (!panel) return '';
+    if (panel.classList.contains('summary')) return 'Übersicht (Commander)';
+    let s = PANEL_NAMES[panel.id] || '';
+    if (panel.id === 'synergyPanel') {
+      const col = el.closest('.syn-grid > div');
+      const h = col && col.querySelector('h3');
+      if (h) s += ' – ' + h.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
+    } else if (panel.id === 'budgetPanel') {
+      const item = el.closest('.budget-item');
+      const head = item && item.querySelector('.bi-head .nm');
+      if (el.closest('.bi-alts') && head) s += ' – Alternative für ' + head.textContent.trim();
+      else if (head) s += ' – teure Karte';
+    } else if (panel.id === 'colDraftPanel') {
+      const h2 = panel.querySelector('h2');
+      const col = el.closest('.syn-grid > div');
+      const sub = col && [...col.querySelectorAll('h3')].reverse().find((x) => x.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+      s = (h2 ? h2.textContent.trim() : s) + (sub ? ' – ' + sub.textContent.replace(/\s*\(.*\)\s*$/, '').trim() : '');
+    }
+    return s;
+  }
+  document.addEventListener('click', (ev) => {
+    if (ev.target.closest('#cardDialog, #feedbackDialog, #helpDialog, #transferDialog')) return;
+    lastOrigin = originOf(ev.target);
+  }, true);
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('[data-card-feedback]')) return;
+    ev.preventDefault();
+    $('#cardDialog').close();
+    if (DA.help && state.fbCard) DA.help.openFeedback(state.fbCard);
+  });
 
   // ---------- Gespeicherte Decks ----------
   function renderSaved() {
@@ -1654,15 +1711,13 @@
   DA.app = {
     esc, eur, mana, priceOf, roleBadge, roleOf, pct, signedPct, canBeCommander, partnerKind, applyCollapsed, previewAt, hidePreview,
     showCard: (r) => showCard(r),
-    // für den Feedback-Text: welches Deck ist geladen, welcher Bereich ist offen?
+    // für den Feedback-Text: welches Deck ist geladen (Name, Commander, Kartenzahl, Liste)?
     context() {
-      const views = { startView: 'Startseite', analysisView: 'Analyse', collectionView: 'Sammlung' };
-      const view = Object.keys(views).find((v) => !$('#' + v).hidden);
       const cards = state.rows.reduce((s, r) => s + r.qty, 0);
       const deck = state.rows.length
         ? `${state.deckName || 'ohne Namen'} – ${[state.commander, state.partner].filter(Boolean).join(' + ') || 'kein Commander'} (${cards} Karten)`
         : '';
-      return { deck, view: views[view] || '' };
+      return { deck, deckText: state.rows.length ? (state.text || '').trim() : '' };
     },
     // Deckliste (z. B. einen Entwurf) in der Analyse öffnen
     openDeck(text, preset) {

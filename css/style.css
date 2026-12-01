@@ -95,6 +95,12 @@ button.tile.tile-small .tile-title { font-size: 16px; }
 .help-more { margin: 16px 0 0; color: var(--muted); }
 #feedbackDialog textarea { width: 100%; box-sizing: border-box; min-height: 110px; }
 .fb-ctx { display: block; margin: 6px 0; }
+.fb-ctx[hidden] { display: none; }
+.fb-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; background: var(--bg); }
+.fb-card[hidden] { display: none; }
+.card-fb { margin: 10px 0 0; font-size: 13px; }
+.card-fb a { color: var(--muted); }
+.card-fb a:hover { color: var(--accent); }
 .tile-icon { font-size: 34px; line-height: 1; }
 .tile-title { font-size: 20px; font-weight: 650; }
 .tile-text { color: var(--muted); }

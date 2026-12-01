@@ -1184,7 +1184,10 @@
         ['Gesehen bei', lastOrigin],
         ['Commander', cmdr],
         ['Etikett', roleTxt],
-        ['Druck', `${(c.set || '').toUpperCase()} #${c.cn || ''}${r.finish && r.finish !== 'nonfoil' ? ' · ' + finishLabel(r.finish) : ''} · ${eur(priceOf(r))}`],
+        // Druck nur bei Karten mit selbst gewählter Version (Deck oder Sammlung) – bei Vorschlägen ist es die Standardversion
+        ['Druck', !r.suggestion && r.id
+          ? `${(c.set || '').toUpperCase()} #${c.cn || ''}${r.finish && r.finish !== 'nonfoil' ? ' ' + finishLabel(r.finish) : ''} · ${eur(priceOf(r))}`
+          : ''],
       ],
     };
     $('#cardDialog').showModal();

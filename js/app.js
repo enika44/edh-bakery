@@ -1740,6 +1740,21 @@
   trDialog.querySelector('.dialog-close').addEventListener('click', () => trDialog.close());
   trDialog.addEventListener('click', (ev) => { if (ev.target === trDialog) trDialog.close(); });
   if (DA.help) DA.help.init();
+
+  // Darstellung Hell/Dunkel (Standard: dunkel), Wahl im Seitenfuß
+  const THEME_KEY = 'da.theme.v1';
+  function markTheme() {
+    const cur = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    document.querySelectorAll('[data-theme-set]').forEach((b) => b.classList.toggle('on', b.dataset.themeSet === cur));
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-theme-set]');
+    if (!b) return;
+    document.documentElement.dataset.theme = b.dataset.themeSet;
+    try { localStorage.setItem(THEME_KEY, b.dataset.themeSet); } catch (e) { /* ignorieren */ }
+    markTheme();
+  });
+  markTheme();
   checkLinkImport();
   window.addEventListener('hashchange', checkLinkImport);   // Link in einem schon offenen Tab
 })();

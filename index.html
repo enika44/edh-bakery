@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="utf-8">
+  <script>/* Hell/Dunkel vor dem Zeichnen setzen (Standard: dunkel) */ try { if (localStorage.getItem('da.theme.v1') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EDH Bakery</title>
   <meta name="description" content="Commander-Decks unter der Lupe: Synergie, Budget, Powerlevel und Kombos für Magic: The Gathering Commander-Decks – und passende Commander aus der eigenen Sammlung.">
@@ -71,6 +72,13 @@
   </main>
 
   <footer class="footer">
+    <div class="theme-pick" role="group" aria-label="Darstellung">
+      <span>Darstellung</span>
+      <div class="seg">
+        <button type="button" data-theme-set="dark"><i data-icon="moon"></i> Dunkel</button>
+        <button type="button" data-theme-set="light"><i data-icon="sun"></i> Hell</button>
+      </div>
+    </div>
     Kartendaten, Bilder und Preise: <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a> ·
     Synergien und Kombos: <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a> und
     <a href="https://commanderspellbook.com" target="_blank" rel="noopener">Commander Spellbook</a>.

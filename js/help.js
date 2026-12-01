@@ -71,6 +71,8 @@ DA.help = (function () {
       `<p>Nur in deinem Browser. Es gibt keinen eigenen Server und kein Konto. Für Kartendaten fragt die App bei <b>Scryfall</b>, <b>EDHREC</b> und
        ggf. <b>Commander Spellbook</b> nach – diese Dienste sehen, welche Karten abgefragt werden, sonst nichts.</p>`],
 
+    ['Sonstiges', 'Kann ich auf eine helle Darstellung umstellen?',
+      `<p>Ja. EDH Bakery startet dunkel. Ganz unten auf der Seite bei <b>Darstellung</b> kannst du zwischen <b>Dunkel</b> und <b>Hell</b> wechseln – die Wahl merkt sich der Browser.</p>`],
     ['Sonstiges', 'Ist die App kostenlos? Brauche ich ein Konto?',
       `<p>Ja, kostenlos – und ohne Konto. EDH Bakery ist ein inoffizielles Fan-Projekt und nicht mit Wizards of the Coast verbunden.</p>`],
     ['Sonstiges', 'Wie gebe ich Feedback oder melde einen Fehler?',

@@ -65,6 +65,17 @@ a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: 2p
 .view { display: grid; gap: 16px; min-width: 0; }
 .view[hidden], .start-view[hidden], .view-tabs[hidden] { display: none; }
 .start-view { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 24px; }
+/* Startseite: Logo, Name und Untertitel zentriert über den Kacheln; die normale Kopfzeile ist dort ausgeblendet */
+body.on-start .topbar { display: none; }
+.start-hero { grid-column: 1 / -1; text-align: center; padding: 24px 0 12px; }
+.start-hero .hero-logo { width: 64px; height: 64px; color: var(--accent); display: block; margin: 0 auto 10px; }
+.start-hero .hero-title { margin: 0; font-size: 34px; letter-spacing: -.01em; }
+.start-hero .hero-sub { margin: 4px 0 0; color: var(--muted); font-size: 16px; }
+@media (max-width: 640px) {
+  .start-hero { padding-top: 12px; }
+  .start-hero .hero-logo { width: 52px; height: 52px; }
+  .start-hero .hero-title { font-size: 28px; }
+}
 @media (max-width: 640px) { .start-view { grid-template-columns: 1fr; } }
 button.tile {
   display: grid; align-content: start; font: inherit; gap: 6px; text-align: left; padding: 28px 24px; border-radius: 14px;

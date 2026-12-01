@@ -1686,6 +1686,7 @@
   function showView(view) {
     for (const v of ['start', 'analysis', 'collection']) $('#' + v + 'View').hidden = v !== view;
     $('#viewTabs').hidden = view === 'start';
+    document.body.classList.toggle('on-start', view === 'start');   // Startseite: eigener zentrierter Kopf statt Kopfzeile
     for (const b of document.querySelectorAll('#viewTabs [data-view]')) b.classList.toggle('active', b.dataset.view === view);
     hidePreview();
     if (view !== 'start') store(VIEW_KEY, view);

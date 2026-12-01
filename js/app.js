@@ -197,6 +197,7 @@
 
       render();
       remember();
+      $('#deckInput').value = '';   // Feld leeren, damit gleich das nächste Deck eingefügt werden kann (Liste steckt in state.text)
       const total = state.rows.reduce((s, r) => s + r.qty, 0);
       setStatus(`${total} Karten geladen.` + (notFound.length ? ` ${notFound.length} nicht gefunden.` : ''), notFound.length ? 'error' : 'ok');
     } catch (err) {

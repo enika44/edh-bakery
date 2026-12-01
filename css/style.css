@@ -490,8 +490,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 
 .footer { max-width: 1200px; margin: 0 auto; padding: 8px 16px 24px; color: var(--muted); font-size: 12px; }
 .theme-pick { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; }
-.theme-pick .seg button { font-size: 12px; padding: 3px 10px; }
-.theme-pick .ic { width: 14px; height: 14px; vertical-align: -2px; }
+.theme-pick .seg button { padding: 4px 10px; line-height: 0; }
+.theme-pick .ic { width: 15px; height: 15px; vertical-align: 0; }
 
 @media (max-width: 640px) {
   .summary { grid-template-columns: 1fr; }

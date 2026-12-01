@@ -16,7 +16,8 @@
       <button type="button" data-view="analysis">Analyse</button>
       <button type="button" data-view="collection">Sammlung</button>
       <button type="button" class="tr-btn" data-transfer title="Decks und Sammlung auf ein anderes Gerät übertragen oder als Datei sichern" aria-label="Übertragen und Sichern">⇄</button>
-      <button type="button" class="tr-btn" data-help title="Hilfe, häufige Fragen und Feedback" aria-label="Hilfe und FAQ">?</button>
+      <button type="button" class="tr-btn" data-help title="Hilfe und häufige Fragen" aria-label="Hilfe und FAQ">?</button>
+      <button type="button" class="tr-btn" data-feedback title="Feedback geben" aria-label="Feedback geben">💬</button>
     </nav>
   </header>
 
@@ -37,7 +38,7 @@
         <span class="tile-text">Decks und Sammlung per Link auf ein anderes Gerät bringen oder als Datei sichern – ohne Konto.</span>
       </button>
       <p class="start-links">
-        <a href="#" data-help>Hilfe &amp; häufige Fragen</a> · <a href="#" data-help="feedback">Feedback geben</a>
+        <a href="#" data-help>Hilfe &amp; häufige Fragen</a> · <a href="#" data-feedback>💬 Feedback geben</a>
       </p>
     </section>
 
@@ -82,6 +83,11 @@
   <dialog id="helpDialog" class="transfer-dialog help-dialog">
     <button class="dialog-close" type="button" aria-label="Schließen">×</button>
     <div id="helpBody"></div>
+  </dialog>
+
+  <dialog id="feedbackDialog" class="transfer-dialog">
+    <button class="dialog-close" type="button" aria-label="Schließen">×</button>
+    <div id="feedbackBody"></div>
   </dialog>
 
   <dialog id="transferDialog" class="transfer-dialog">

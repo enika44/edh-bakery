@@ -1,4 +1,4 @@
-// Hilfe & FAQ: Fragen zum Aufklappen mit Suchfeld, dazu ein Feedback-Text zum Kopieren (z. B. für WhatsApp).
+// Hilfe & FAQ: Fragen zum Aufklappen mit Suchfeld, dazu ein Feedback-Text zum Kopieren (zum Verschicken als Nachricht).
 // Bewusst ohne Telefonnummer oder E-Mail im Code – der Text wird nur kopiert bzw. über „Teilen“ weitergegeben.
 window.DA = window.DA || {};
 
@@ -38,8 +38,8 @@ DA.help = (function () {
        Ungewöhnlich formulierte Karten können danebenliegen. Ein Klick auf eine Zeile in der Statistik zeigt, welche Karten gezählt wurden.
        Fällt dir eine falsche Einordnung auf, gib gern Feedback (unten).</p>`],
     ['Ergebnisse verstehen', 'Warum fehlt eine Kombo, die ich kenne?',
-      `<p>Auf der Webseite und in der WhatsApp-Datei gleicht die App das Deck mit den <b>beliebtesten Kombos</b> für den Commander und seine Farben ab (von EDHREC).
-       Seltene Kombos können fehlen. Den vollständigen Abgleich mit Commander Spellbook gibt es nur über die Startdatei am PC des Entwicklers.</p>`],
+      `<p>Die App gleicht das Deck mit den <b>beliebtesten Kombos</b> für den Commander und seine Farben ab (von EDHREC).
+       Seltene Kombos können fehlen.</p>`],
     ['Ergebnisse verstehen', 'Woher kommen die Preise?',
       `<p>Von <b>Cardmarket</b> (Trendpreis in Euro), über Scryfall – und zwar für <b>genau die Version</b>, die in der Deckliste steht, inklusive Foil (*F*) und Etched (*E*).
        Ohne Versionsangabe gilt die Standardversion. Die Preise unterscheiden nicht nach Sprache; ein Klick auf eine Karte führt zu Cardmarket.</p>`],
@@ -63,10 +63,10 @@ DA.help = (function () {
        Standardländer hat ohnehin jeder; der Entwurf ergänzt sie automatisch.</p>`],
 
     ['Geräte & Daten', 'Warum sind meine Decks am Handy (oder in der Datei) nicht da?',
-      `<p>Decks und Sammlung werden <b>im jeweiligen Browser</b> gespeichert – pro Gerät und pro Adresse getrennt. Handy, PC und die WhatsApp-Datei haben also jeweils eigene Daten.</p>`],
+      `<p>Decks und Sammlung werden <b>im jeweiligen Browser</b> gespeichert – pro Gerät, Browser und Adresse getrennt. Handy und PC haben also jeweils eigene Daten.</p>`],
     ['Geräte & Daten', 'Wie übertrage ich Decks und Sammlung auf ein anderes Gerät?',
-      `<p>Über <b>⇄ Übertragen &amp; Sichern</b> (oben rechts oder auf der Startseite): <b>Link erzeugen</b>, an dich selbst schicken (z. B. WhatsApp) und auf dem
-       anderen Gerät öffnen – oder <b>Als Datei speichern</b> und dort einlesen. Öffnet WhatsApp den Link im eigenen Browser, besser „In Safari/Chrome öffnen“ wählen.</p>`],
+      `<p>Über <b>⇄ Übertragen &amp; Sichern</b> (oben rechts oder auf der Startseite): <b>Link erzeugen</b>, an dich selbst schicken (als Nachricht oder Mail) und auf dem
+       anderen Gerät öffnen – oder <b>Als Datei speichern</b> und dort einlesen. Öffnet die Nachrichten-App den Link in einem eigenen Fenster, besser „In Safari/Chrome öffnen“ wählen.</p>`],
     ['Geräte & Daten', 'Wo werden meine Daten gespeichert – sieht sie jemand?',
       `<p>Nur in deinem Browser. Es gibt keinen eigenen Server und kein Konto. Für Kartendaten fragt die App bei <b>Scryfall</b>, <b>EDHREC</b> und
        ggf. <b>Commander Spellbook</b> nach – diese Dienste sehen, welche Karten abgefragt werden, sonst nichts.</p>`],
@@ -74,8 +74,9 @@ DA.help = (function () {
     ['Sonstiges', 'Ist die App kostenlos? Brauche ich ein Konto?',
       `<p>Ja, kostenlos – und ohne Konto. EDH Brewery ist ein inoffizielles Fan-Projekt und nicht mit Wizards of the Coast verbunden.</p>`],
     ['Sonstiges', 'Wie gebe ich Feedback oder melde einen Fehler?',
-      `<p>Ganz unten in dieser Hilfe: kurz beschreiben, was dir aufgefallen ist, <b>Text kopieren</b> (oder am Handy <b>Teilen …</b>) und in WhatsApp an den
-       Entwickler schicken. Infos zum geladenen Deck und Gerät werden automatisch angehängt.</p>`],
+      `<p>Über <b>Feedback geben</b> (Sprechblase oben rechts oder Link auf der Startseite): kurz beschreiben, was dir aufgefallen ist, <b>Text kopieren</b>
+       (oder am Handy <b>Teilen …</b>) und als Nachricht an den Entwickler schicken. Infos zum geladenen Deck und Gerät werden automatisch angehängt.</p>
+       <p><button type="button" class="small" data-feedback>Feedback geben</button></p>`],
   ];
 
   const $ = (s) => document.querySelector(s);
@@ -93,19 +94,22 @@ DA.help = (function () {
           <h4>${esc(t)}</h4>
           ${FAQ.map((f, i) => f[0] === t ? `<details class="help-q" data-i="${i}"><summary>${esc(f[1])}</summary><div class="help-a">${f[2]}</div></details>` : '').join('')}
         </section>`).join('')}
-        <p class="hint" id="helpNone" hidden>Keine passende Frage gefunden – schreib uns gern unten per Feedback.</p>
+        <p class="hint" id="helpNone" hidden>Keine passende Frage gefunden – <a href="#" data-feedback>schreib uns gern dein Feedback</a>.</p>
       </div>
-      <section class="help-feedback">
-        <h4>Feedback geben</h4>
-        <p class="hint small">Was ist dir aufgefallen? Text kopieren und in WhatsApp an den Entwickler schicken. Am besten mit Kartenname.</p>
-        <textarea id="fbText" rows="4" placeholder="z. B. „Bei Glissa schlägt Budget für Bowmasters Plaguecrafter vor, das passt nicht …“"></textarea>
-        <label class="small"><input type="checkbox" id="fbCtx" checked> Infos zum geladenen Deck und Gerät anhängen</label>
-        <div class="actions">
-          <button type="button" class="primary" data-fb="copy">Text kopieren</button>
-          ${navigator.share ? '<button type="button" data-fb="share">Teilen …</button>' : ''}
-          <span class="status" id="fbStatus" role="status" aria-live="polite"></span>
-        </div>
-      </section>`;
+      <p class="help-more">Frage nicht dabei oder etwas aufgefallen? <button type="button" class="small" data-feedback>Feedback geben</button></p>`;
+  }
+
+  function renderFeedback() {
+    $('#feedbackBody').innerHTML = `
+      <h3>Feedback geben</h3>
+      <p class="hint">Was ist dir aufgefallen – ein Fehler, eine seltsame Empfehlung, ein Wunsch? Kurz beschreiben, Text kopieren und als Nachricht an den Entwickler schicken. Am besten mit Kartenname.</p>
+      <textarea id="fbText" rows="5" placeholder="z. B. „Bei Glissa schlägt Budget für Bowmasters Plaguecrafter vor, das passt nicht …“"></textarea>
+      <label class="small fb-ctx"><input type="checkbox" id="fbCtx" checked> Infos zum geladenen Deck und Gerät anhängen</label>
+      <div class="actions">
+        <button type="button" class="primary" data-fb="copy">Text kopieren</button>
+        ${navigator.share ? '<button type="button" data-fb="share">Teilen …</button>' : ''}
+      </div>
+      <p class="status" id="fbStatus" role="status" aria-live="polite"></p>`;
   }
 
   function filter(q) {
@@ -128,7 +132,7 @@ DA.help = (function () {
     const os = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPhone/iPad'
       : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'unbekannt';
     const br = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
-    const where = location.protocol === 'file:' ? 'WhatsApp-Datei' : location.host;
+    const where = location.protocol === 'file:' ? 'als Datei geöffnet' : location.host;
     return `${os} · ${br} · ${where}`;
   }
 
@@ -154,7 +158,7 @@ DA.help = (function () {
   async function copyFeedback() {
     if (!($('#fbText').value || '').trim()) { status('Bitte zuerst kurz beschreiben, was dir aufgefallen ist.', 'error'); $('#fbText').focus(); return; }
     const text = feedbackText();
-    try { await navigator.clipboard.writeText(text); status('Kopiert – jetzt in WhatsApp einfügen und senden. Danke!', 'ok'); }
+    try { await navigator.clipboard.writeText(text); status('Kopiert – jetzt in eine Nachricht an den Entwickler einfügen und senden. Danke!', 'ok'); }
     catch (e) {
       $('#fbText').value = text; $('#fbText').select();
       status('Kopieren nicht möglich – der Text steht jetzt im Feld, bitte markieren und kopieren.', 'error');
@@ -166,28 +170,38 @@ DA.help = (function () {
     navigator.share({ text: feedbackText() }).then(() => status('Danke für dein Feedback!', 'ok')).catch(() => {});
   }
 
-  function open(feedback) {
+  function open() {
     const dlg = $('#helpDialog');
     if (!$('#helpBody').innerHTML) render();
     else { $('#helpSearch').value = ''; filter(''); }
     dlg.showModal();
-    if (feedback) setTimeout(() => { $('.help-feedback').scrollIntoView({ block: 'start' }); $('#fbText').focus(); }, 50);
+  }
+
+  // eigener Dialog „Feedback geben“ – der Text bleibt erhalten, bis er kopiert wurde
+  function openFeedback() {
+    if ($('#helpDialog').open) $('#helpDialog').close();
+    if (!$('#feedbackBody').innerHTML) renderFeedback();
+    else status('', '');
+    $('#feedbackDialog').showModal();
+    setTimeout(() => $('#fbText').focus(), 50);
   }
 
   function init() {
-    const dlg = $('#helpDialog');
-    dlg.querySelector('.dialog-close').addEventListener('click', () => dlg.close());
-    dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
-    dlg.addEventListener('input', (ev) => { if (ev.target.id === 'helpSearch') filter(ev.target.value); });
-    dlg.addEventListener('click', (ev) => {
+    for (const id of ['helpDialog', 'feedbackDialog']) {
+      const dlg = $('#' + id);
+      dlg.querySelector('.dialog-close').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
+    }
+    $('#helpDialog').addEventListener('input', (ev) => { if (ev.target.id === 'helpSearch') filter(ev.target.value); });
+    $('#feedbackDialog').addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-fb]');
       if (b) { if (b.dataset.fb === 'copy') copyFeedback(); else shareFeedback(); }
     });
     document.addEventListener('click', (ev) => {
-      const h = ev.target.closest('[data-help]');
-      if (h) { ev.preventDefault(); open(h.dataset.help === 'feedback'); }
+      if (ev.target.closest('[data-feedback]')) { ev.preventDefault(); openFeedback(); return; }
+      if (ev.target.closest('[data-help]')) { ev.preventDefault(); open(); }
     });
   }
 
-  return { init, open, VERSION };
+  return { init, open, openFeedback, VERSION };
 })();

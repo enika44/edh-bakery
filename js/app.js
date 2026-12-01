@@ -1361,7 +1361,7 @@
   // Der Link enthält alle Daten im Teil nach „#“ – dieser Teil wird vom Browser nie an einen Server geschickt.
   const ONLINE_URL = 'https://enika44.github.io/edh-brewery/';
   const LINK_KEY = 'b';
-  const WHATSAPP_MAX = 60000;      // längere Nachrichten schneidet WhatsApp ab
+  const MSG_MAX = 60000;           // längere Nachrichten schneiden manche Messenger ab
 
   const b64url = (bytes) => {
     let s = '';
@@ -1415,10 +1415,10 @@
       </div>
       ${decks.length || cards ? '' : `<p class="mobile-note">Hier ist noch nichts gespeichert, deshalb gibt es nichts zu übertragen.
         Gespeicherte Decks und Sammlung gehören immer zu <b>einem Browser und einer Adresse</b> –
-        was du woanders gespeichert hast (z. B. in der WhatsApp-Datei, über die Startdatei oder auf der Webseite), ist hier unter <b>${esc(location.host || 'dieser Datei')}</b> nicht sichtbar.
+        was du woanders gespeichert hast (z. B. in einem anderen Browser, in der heruntergeladenen Datei oder auf der Webseite), ist hier unter <b>${esc(location.host || 'dieser Datei')}</b> nicht sichtbar.
         Öffne „Übertragen &amp; Sichern“ dort, wo deine Daten liegen, und erzeuge den Link – oder lies hier unten eine Sicherungsdatei ein.</p>`}
       <h4>Auf ein anderes Gerät</h4>
-      <p class="hint small">Link erzeugen, <b>an dich selbst</b> schicken (z. B. WhatsApp, Mail) und auf dem anderen Gerät öffnen. Wer den Link hat, kann die Daten übernehmen.</p>
+      <p class="hint small">Link erzeugen, <b>an dich selbst</b> schicken (als Nachricht oder Mail) und auf dem anderen Gerät öffnen. Wer den Link hat, kann die Daten übernehmen.</p>
       <div class="actions">
         <button type="button" class="primary" data-tr="link" ${decks.length || cards ? '' : 'disabled'}>Link erzeugen</button>
       </div>
@@ -1448,7 +1448,7 @@
     $('#trLink').value = link;
     $('#trLinkBox').hidden = false;
     $('#trLinkInfo').textContent = `${link.length.toLocaleString('de-AT')} Zeichen` +
-      (link.length > WHATSAPP_MAX ? ' – zu lang für WhatsApp, besser per Mail schicken oder als Datei sichern.' : '');
+      (link.length > MSG_MAX ? ' – sehr lang, manche Messenger kürzen so lange Nachrichten. Besser per Mail schicken oder als Datei sichern.' : '');
     report('', '');
   }
 
@@ -1615,7 +1615,7 @@
   }
 
   // ---------- Start ----------
-  // Lokal geöffnete Datei am Handy: Die Vorschau von iPhone/WhatsApp sperrt Internetabfragen
+  // Lokal geöffnete Datei am Handy: Die Datei-Vorschau am iPhone (z. B. aus einem Messenger) sperrt Internetabfragen
   // (Scryfall, EDHREC) – deshalb gleich einen klaren Hinweis zeigen statt nur einer Fehlermeldung.
   if (MOBILE_FILE) {
     const note = document.createElement('p');

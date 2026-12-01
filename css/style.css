@@ -92,9 +92,9 @@ button.tile.tile-small .tile-title { font-size: 16px; }
 .help-a { padding: 0 0 10px; }
 .help-a p { margin: 0 0 6px; }
 .help-a ul { margin: 0 0 6px; padding-left: 18px; }
-.help-feedback { margin-top: 18px; padding-top: 10px; border-top: 2px solid var(--line); }
-.help-feedback textarea { width: 100%; box-sizing: border-box; min-height: 90px; }
-.help-feedback label { display: block; margin: 6px 0; }
+.help-more { margin: 16px 0 0; color: var(--muted); }
+#feedbackDialog textarea { width: 100%; box-sizing: border-box; min-height: 110px; }
+.fb-ctx { display: block; margin: 6px 0; }
 .tile-icon { font-size: 34px; line-height: 1; }
 .tile-title { font-size: 20px; font-weight: 650; }
 .tile-text { color: var(--muted); }

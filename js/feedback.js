@@ -1,5 +1,5 @@
 // Bereich „Fazit“: baut aus allen Analyse-Ergebnissen einen kurzen Bewertungstext –
-// regelbasiert, ohne KI. Ergebnis: Abschnitte (Titel + Text) und eine Fassung zum Kopieren (WhatsApp-tauglich).
+// regelbasiert, ohne KI. Ergebnis: Abschnitte (Titel + Text) und eine Fassung zum Kopieren (als Nachricht verschickbar).
 window.DA = window.DA || {};
 
 DA.feedback = (function () {
@@ -197,7 +197,7 @@ DA.feedback = (function () {
     L.push(`Unten stehen die Deckliste und die Ergebnisse meiner Analyse-App (Daten von Scryfall, EDHREC und Commander Spellbook).`);
     L.push('');
     L.push('AUFGABE');
-    L.push('Schreib eine Bewertung auf Deutsch, ca. 250–350 Wörter, locker und freundlich, geeignet zum Verschicken per WhatsApp (*fett* erlaubt, keine Tabellen). Gliederung:');
+    L.push('Schreib eine Bewertung auf Deutsch, ca. 250–350 Wörter, locker und freundlich, geeignet zum Verschicken als Chat-Nachricht (*fett* erlaubt, keine Tabellen). Gliederung:');
     L.push('1. *Kurz gesagt* – Spielweise und Stärke in 1–2 Sätzen');
     L.push('2. *Stärken*');
     L.push('3. *Baustellen*');

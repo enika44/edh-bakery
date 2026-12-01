@@ -339,9 +339,15 @@
         </div>
       </section>
 
+      <section class="panel" id="feedbackPanel">
+        <h2>Fazit</h2>
+        <p class="hint">Wird erstellt, sobald die Analyse fertig ist …</p>
+      </section>
+
       <section class="panel" id="powerPanel">
-        <h2>Powerlevel</h2>
-        <p class="hint">Lade …</p>
+        <h2>Powerlevel &amp; Kombos</h2>
+        <div id="powerBody"><p class="hint">Lade …</p></div>
+        <div id="comboPanel" class="combo-sub"><p class="hint">Lade Kombos …</p></div>
       </section>
 
       <section class="panel" id="statsPanel">
@@ -356,16 +362,6 @@
       <section class="panel" id="budgetPanel">
         <h2>Budget</h2>
         <p class="hint">Lade Preisvergleich …</p>
-      </section>
-
-      <section class="panel" id="comboPanel">
-        <h2>Kombos</h2>
-        <p class="hint">Lade Kombos …</p>
-      </section>
-
-      <section class="panel" id="feedbackPanel">
-        <h2>Fazit</h2>
-        <p class="hint">Wird erstellt, sobald die Analyse fertig ist …</p>
       </section>
 
       <section class="panel" id="listPanel">
@@ -435,6 +431,7 @@
 
       const pending = [!state.comboMatch && !state.comboError && 'Kombos', !state.edh && !state.edhError && 'Synergie', !state.budget && !state.budgetError && 'Budget'].filter(Boolean);
       const keepOpen = !!(panel.querySelector('details.prompt-box') || {}).open;
+      const aiOpen = !!(panel.querySelector('details.fb-ai') || {}).open;   // KI-Teil standardmäßig zugeklappt
       panel.innerHTML = `
         <h2>Fazit</h2>
         ${pending.length ? `<p class="hint small">Wird noch ergänzt: ${pending.join(', ')} …</p>` : ''}
@@ -446,8 +443,8 @@
         <div class="feedback">${fb.sections.map((x) => `<p><b>${esc(x.title)}:</b> ${esc(x.text)}</p>`).join('')}</div>
         <p class="hint small">Automatisch aus den Analyse-Werten erstellt – ein schneller Überblick.</p>
 
-        <div class="fb-ai">
-          <h3>Ausführliche Bewertung mit KI</h3>
+        <details class="fb-ai"${aiOpen ? ' open' : ''}>
+          <summary><b>Ausführliche Bewertung mit KI</b> <span class="hint small">– Auftrag zum Kopieren für Claude o. Ä.</span></summary>
           <p class="hint">Für eine echte Einschätzung mit konkreten Tauschvorschlägen: Auftrag kopieren, in
             <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a> (oder eine andere KI) einfügen und die Antwort weiterschicken.
             Der Auftrag enthält die Deckliste und alle Analyse-Ergebnisse.</p>
@@ -459,7 +456,7 @@
             <summary>Auftrag ansehen</summary>
             <pre class="prompt">${esc(state.promptText)}</pre>
           </details>
-        </div>`;
+        </details>`;
     } catch (err) {
       panel.innerHTML = `<h2>Fazit</h2><p class="notfound">Das Fazit konnte nicht erstellt werden: ${esc(err.message)}</p>`;
     }
@@ -558,7 +555,7 @@
     scheduleFeedback();
     const panel = $('#comboPanel');
     if (!panel) return;
-    if (state.comboError) { panel.innerHTML = `<h2>Kombos</h2><p class="notfound">${esc(state.comboError)}</p>`; return; }
+    if (state.comboError) { panel.innerHTML = `<h3 class="sub-h">Kombos</h3><p class="notfound">${esc(state.comboError)}</p>`; return; }
     if (!state.comboMatch) return;
     const { included, almost, source } = state.comboMatch;
     const sourceHint = source === 'spellbook'
@@ -566,11 +563,11 @@
       : `Abgleich mit den ${state.combos.length} beliebtesten Kombos für diesen Commander und seine Farben (EDHREC). Seltene Kombos können fehlen.` +
         (location.protocol === 'file:' && !window.DA_SINGLE ? ' Für den vollständigen Abgleich die App über <b>Start-EDH-Bakery.bat</b> starten.' : '');
     panel.innerHTML = `
-      <h2>Kombos</h2>
-      <p class="hint">${sourceHint}</p>
-      <h3>Im Deck enthalten (${included.length})</h3>
+      <h3 class="sub-h">Kombos</h3>
+      <p class="hint small">${sourceHint}</p>
+      <h4>Im Deck enthalten (${included.length})</h4>
       ${included.length ? `<ul class="combo-list">${included.map((c) => comboRow(c)).join('')}</ul>` : '<p class="hint">Keine bekannte Kombo vollständig im Deck.</p>'}
-      <h3>Fehlt nur eine Karte (${almost.length})</h3>
+      <h4>Fehlt nur eine Karte (${almost.length})</h4>
       ${almost.length ? `<ul class="combo-list">${almost.slice(0, 10).map((c) => comboRow(c, c.missing)).join('')}</ul>
         ${almost.length > 10 ? `<p class="hint small">… und ${almost.length - 10} weitere.</p>` : ''}` : '<p class="hint">Keine.</p>'}`;
   }
@@ -637,9 +634,10 @@
     }).join('');
 
     const typeNames = { creature: 'Kreaturen', instant: 'Spontanzauber', sorcery: 'Hexereien', artifact: 'Artefakte', enchantment: 'Verzauberungen', planeswalker: 'Planeswalker', battle: 'Schlachten', land: 'Länder' };
-    const typeRows = Object.entries(typeNames)
+    // Kartentypen kompakt in einer Zeile (Deck, dahinter grau der EDHREC-Durchschnitt)
+    const typeLine = Object.entries(typeNames)
       .filter(([k]) => s.types[k] || (avg && avg[k]))
-      .map(([k, label]) => `<tr><td>${label}</td><td class="n">${s.types[k]}</td><td class="n muted">${avg ? num(avg[k]) : '–'}</td></tr>`).join('');
+      .map(([k, label]) => `<span class="type-item">${label} <b>${s.types[k]}</b>${avg ? ` <span class="muted">(Ø ${num(avg[k])})</span>` : ''}</span>`).join(' · ');
 
     panel.innerHTML = `
       <h2>Statistik</h2>
@@ -647,6 +645,7 @@
         <div class="box">
           <h3>Manakurve</h3>
           ${curveHtml}
+          <p class="type-line"><span class="hint small">Kartentypen${avg ? ' (Ø = EDHREC-Durchschnitt)' : ''}:</span><br>${typeLine}</p>
         </div>
         <div class="box">
           <h3>Funktionen</h3>
@@ -659,10 +658,6 @@
           <p class="landline"><b>${s.lands}</b> Länder${s.mdfcLands ? ` + ${s.mdfcLands} doppelseitige mit Land-Rückseite` : ''}
             · Richtwert ${landTarget} ${landLow ? `<span class="st low">${icon('trending-down')} wenig</span>` : `<span class="st ok" title="passt">${icon('thumbs-up')}</span>`}</p>
           ${identity.length ? `<table class="tbl"><thead><tr><th></th><th>Bedarf (Manasymbole)</th><th></th><th class="n">Länder-Quellen</th><th></th></tr></thead><tbody>${colorRows}</tbody></table>` : ''}
-        </div>
-        <div class="box">
-          <h3>Kartentypen</h3>
-          <table class="tbl"><thead><tr><th></th><th class="n">Deck</th><th class="n">Ø EDHREC</th></tr></thead><tbody>${typeRows}</tbody></table>
         </div>
       </div>`;
   }
@@ -686,7 +681,7 @@
 
   function renderPower() {
     scheduleFeedback();
-    const panel = $('#powerPanel');
+    const panel = $('#powerBody');
     if (!panel || !state.rows.length) return;
     const cmdNames = [state.commander, state.partner].filter(Boolean);
     const p = DA.power.analyze(state.rows, cmdNames, state.comboMatch);
@@ -716,7 +711,6 @@
       </div>`;
 
     panel.innerHTML = `
-      <h2>Powerlevel</h2>
       <div class="bracket">
         <div class="bracket-num b${p.bracket}">${p.bracket}</div>
         <div>
@@ -735,21 +729,24 @@
         <div class="stat"><div class="label">Ø Manakosten</div><div class="value">${p.avgMv.toFixed(2).replace('.', ',')}</div><div class="hint small">ohne Länder und Commander</div></div>
       </div>
       ${distHtml}
-      <p class="hint">${state.comboMatch ? (state.comboMatch.source === 'spellbook' ? 'Kombos sind berücksichtigt (Commander Spellbook).' : 'Kombos sind berücksichtigt (nur die beliebtesten laut EDHREC).') : 'Kombos werden noch geladen …'}
+      <p class="hint small">${state.comboMatch ? 'Die Kombos unten sind in der Einstufung berücksichtigt.' : 'Kombos werden noch geladen …'}
         Die Einstufung ist eine Schätzung; entscheidend ist das Gespräch vor dem Spiel.</p>`;
   }
 
   // ---------- Zuklappbare Bereiche ----------
   // Klick auf die Überschrift eines Bereichs klappt ihn zu/auf; der Zustand wird im Browser gemerkt.
   const COLLAPSE_KEY = 'da.collapsed.v1';
-  const COLLAPSIBLE = ['inputPanel', 'powerPanel', 'comboPanel', 'statsPanel', 'synergyPanel', 'budgetPanel', 'feedbackPanel', 'listPanel'];
+  const COLLAPSIBLE = ['inputPanel', 'powerPanel', 'statsPanel', 'synergyPanel', 'budgetPanel', 'feedbackPanel', 'listPanel'];
+  const CLOSED_BY_DEFAULT = ['listPanel'];   // Kartenliste ist lang und dient eher zum Nachschlagen
+
+  function isClosed(closed, id) { return id in closed ? !!closed[id] : CLOSED_BY_DEFAULT.includes(id); }
 
   function applyCollapsed() {
     const closed = load(COLLAPSE_KEY, {});
     const extra = [...document.querySelectorAll('.panel.collapsible[id]')].map((el) => el.id);
     for (const id of COLLAPSIBLE.concat(extra)) {
       const el = document.getElementById(id);
-      if (el) el.classList.toggle('collapsed', !!closed[id]);
+      if (el) el.classList.toggle('collapsed', isClosed(closed, id));
     }
   }
 
@@ -829,7 +826,7 @@
       list.push({ card: a, edh: e, score: (isOwned(a) ? 100 : 0) + (e ? 10 + e.inclusion + e.synergy : 0) - i / 1000 });
     });
     list.sort((x, y) => y.score - x.score);
-    const top = list.slice(0, 3);
+    const top = list.slice(0, 2);   // 2 Alternativen reichen – die dritte war selten besser
     // nur Ausschlüsse nennen, die sonst unter den ersten Vorschlägen gelandet wären
     return { list: top, skipped: skipped.slice(0, 2) };
   }
@@ -856,7 +853,8 @@
     const altCost = (a) => (isOwned(a) ? 0 : addPrice(a));
     const altSave = ranked.reduce((s, it) => s + (it.ranked[0] ? (it.price - altCost(it.ranked[0].card)) * it.row.qty : 0), 0);
 
-    const itemsHtml = ranked.map((it) => {
+    const BUDGET_SHOW = 5;   // zuerst nur die 5 teuersten, Rest über „Weitere anzeigen“
+    const itemsHtml = ranked.map((it, idx) => {
       const r = it.row, c = r.card;
       const skippedHtml = it.skipped.length
         ? `<p class="skipped">Ausgeblendet: ${it.skipped.map((s) => `${esc(s.name)} (${esc(s.reason)})`).join(', ')}</p>` : '';
@@ -877,7 +875,7 @@
       const keyCard = role === ROLES.strong || role === ROLES.staple || role === ROLES.core;
       const noteHtml = keyCard && it.ranked.length
         ? `<p class="skipped">${role === ROLES.core ? 'Kernkarte' : 'Staple'} – Ersatz ist spürbar schwächer, nur tauschen, wenn das Budget es verlangt.</p>` : '';
-      return `<div class="budget-item">
+      return `<div class="budget-item"${idx >= BUDGET_SHOW && !state.budgetAll ? ' hidden' : ''}>
         <button class="syn-row bi-head" type="button" data-card="${esc(r.id)}">
           <img src="${esc(c.imgSmall || c.img)}" alt="" loading="lazy">
           <span class="syn-text"><span class="nm">${esc(c.name)}</span><span class="badges">
@@ -904,8 +902,15 @@
         ${relCtx.allTypes ? `Stammeskarten bleiben erlaubt: ${esc(relCtx.allTypes)}.` : ''}
         ${hasCollection() ? `Alternativen aus deiner Sammlung (${icon('circle-check-big', 'own')}) stehen vorne.` : ''}</p>
       ${hasCollection() ? `<p class="hint">${icon('circle-check-big', 'own')} Karten aus deiner Sammlung brauchen keine Alternative – hier stehen nur die teuersten Karten, die du noch kaufen müsstest.</p>` : ''}
-      <div class="budget-items">${itemsHtml || `<p class="hint">${hasCollection() ? 'Keine Karten ab 2 €, die dir noch fehlen.' : 'Keine Karten ab 2 € im Deck.'}</p>`}</div>`;
+      <div class="budget-items">${itemsHtml || `<p class="hint">${hasCollection() ? 'Keine Karten ab 2 €, die dir noch fehlen.' : 'Keine Karten ab 2 € im Deck.'}</p>`}</div>
+      ${ranked.length > BUDGET_SHOW ? `<div class="actions"><button type="button" class="small" data-budget-all>${state.budgetAll
+        ? 'Weniger anzeigen' : `Weitere ${ranked.length - BUDGET_SHOW} teure Karten anzeigen`}</button></div>` : ''}`;
   }
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('[data-budget-all]')) return;
+    state.budgetAll = !state.budgetAll;
+    renderBudget();
+  });
 
   // ---------- Synergie (EDHREC) ----------
   const pct = (v) => Math.round(v * 100) + ' %';
@@ -1079,28 +1084,8 @@
           ${addsHtml}
         </div>
       </div>
-      <details class="explain">
-        <summary>Was bedeuten die Werte?</summary>
-        <p><b>% der Decks:</b> In wie vielen EDHREC-Decks mit diesem Commander die Karte gespielt wird.</p>
-        <p><b>Synergie:</b> Wie viel häufiger die Karte bei diesem Commander gespielt wird als in anderen Decks mit denselben Farben.
-          Hohe Werte = passt besonders zu diesem Commander. Negative Werte = allgemein beliebte Karte, die hier seltener gespielt wird.</p>
-        <p><b>Nicht unter den meistgespielten:</b> Die Karte taucht in den rund 300 häufigsten Karten für diesen Commander nicht auf.
-          Das kann eine bewusste Eigenheit sein – oder ein Platz, den man besser nutzen kann.</p>
-        <p><b>Einordnung</b> aus beiden Werten:</p>
-        <table class="tbl roles">
-          <thead><tr><th></th><th>Synergie hoch</th><th>Synergie niedrig</th></tr></thead>
-          <tbody>
-            <tr><td>Spielrate ab 40 %</td><td>${roleBadge({ inclusion: 1, synergy: 1 })}</td><td>${roleBadge({ inclusion: 1, synergy: 0 })}</td></tr>
-            <tr><td>15–40 %</td><td>${roleBadge({ inclusion: 0.2, synergy: 1 })}</td><td>${roleBadge({ inclusion: 0.2, synergy: 0 })}</td></tr>
-            <tr><td>unter 15 %</td><td>${roleBadge({ inclusion: 0, synergy: 1 })}</td><td>${roleBadge(null)}</td></tr>
-          </tbody>
-        </table>
-        <p>${roleBadge(null, { gameChanger: true })} Ausnahme: Gehört eine selten gespielte Karte allgemein zu den ${STRONG_RANK} beliebtesten
-          Commander-Karten oder ist sie ein Game Changer (z. B. Orcish Bowmasters), gilt sie trotzdem als Staple – oft wird sie nur wegen Preis oder Powerlevel seltener gespielt.</p>
-        <p>„Synergie hoch“ heißt ab etwa +20 % (bei Geheimtipps ab +15 %). Mauszeiger auf ein Etikett zeigt die Bedeutung.</p>
-        <p><b>Tipp für die Beratung:</b> bei „Passt kaum“ anfangen, pro Streichung eine Karte derselben Kategorie ergänzen –
-          zuerst Kernkarten, dann Geheimtipps, die zum Plan des Decks passen. Staples nur gegen Kernkarten tauschen.</p>
-      </details>`;
+      <p class="hint small help-link">${icon('circle-question-mark')} <a href="#" data-help data-help-q="Etikett">Was bedeuten die Etiketten und Werte?</a>
+        · Mauszeiger auf ein Etikett zeigt die Bedeutung.</p>`;
   }
 
   function rowHtml(r) {
@@ -1206,6 +1191,7 @@
     const panel = el.closest('.panel');
     if (!panel) return '';
     if (panel.classList.contains('summary')) return 'Übersicht (Commander)';
+    if (el.closest('#comboPanel')) return 'Kombos';
     let s = PANEL_NAMES[panel.id] || '';
     if (panel.id === 'synergyPanel') {
       const col = el.closest('.syn-grid > div');

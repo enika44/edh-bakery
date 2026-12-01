@@ -24,7 +24,10 @@ DA.help = (function () {
        <li><b>Synergiekarte</b>: in 15–40 % der Decks und passt besonders zum Commander.</li>
        <li><b>Solide</b>: in 15–40 % der Decks, ohne besonderen Bezug.</li>
        <li><b>Geheimtipp</b>: selten gespielt, passt aber besonders – oft eine Nebenstrategie.</li>
-       <li><b>Passt kaum</b>: weder beliebt noch zugeschnitten – Streich-Kandidat, außer sie ist bewusst gewählt.</li></ul>`],
+       <li><b>Passt kaum</b>: weder beliebt noch zugeschnitten – Streich-Kandidat, außer sie ist bewusst gewählt.</li></ul>
+       <p>„Nicht unter den meistgespielten“ heißt: Die Karte ist nicht unter den rund 300 häufigsten Karten für diesen Commander – bewusste Eigenheit oder ein Platz, den man besser nutzen kann.</p>
+       <p><b>Tipp zum Umbauen:</b> bei „Passt kaum“ anfangen und pro Streichung eine Karte derselben Art ergänzen – zuerst Kernkarten, dann Geheimtipps,
+       die zum Plan des Decks passen. Staples nur gegen Kernkarten tauschen.</p>`],
     ['Ergebnisse verstehen', 'Was heißen „58 %“ und „Syn. +43 %“?',
       `<p><b>58 %</b>: Die Karte steckt in 58 % der EDHREC-Decks mit diesem Commander.<br>
        <b>Syn. +43 %</b>: Sie wird bei diesem Commander 43 Prozentpunkte häufiger gespielt als in anderen Decks mit denselben Farben. Hohe Synergie = passt besonders zu ihm; negative Werte = allgemein beliebte Karte, die hier seltener läuft.</p>`],
@@ -201,10 +204,12 @@ DA.help = (function () {
     navigator.share({ text: feedbackText() }).then(() => status('Danke für dein Feedback!', 'ok')).catch(() => {});
   }
 
-  function open() {
+  // q: optionaler Suchbegriff – dann gleich die passenden Fragen zeigen (z. B. „Etikett“ aus dem Synergie-Bereich)
+  function open(q) {
     const dlg = $('#helpDialog');
     if (!$('#helpBody').innerHTML) render();
-    else { $('#helpSearch').value = ''; filter(''); }
+    $('#helpSearch').value = q || '';
+    filter(q || '');
     dlg.showModal();
   }
 
@@ -238,7 +243,8 @@ DA.help = (function () {
     });
     document.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-feedback]')) { ev.preventDefault(); openFeedback(null); return; }
-      if (ev.target.closest('[data-help]')) { ev.preventDefault(); open(); }
+      const h = ev.target.closest('[data-help]');
+      if (h) { ev.preventDefault(); open(h.dataset.helpQ || ''); }
     });
   }
 

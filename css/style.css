@@ -331,7 +331,17 @@ button.danger { color: var(--error); }
 .prompt { white-space: pre-wrap; font: 12px/1.45 ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; max-height: 360px; overflow: auto; }
 
 /* Kombos */
-#comboPanel h3 { margin: 14px 0 4px; font-size: 15px; }
+/* Kombos als Unterbereich von „Powerlevel & Kombos“ */
+.combo-sub { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); }
+.combo-sub .sub-h { margin: 0 0 4px; font-size: 16px; }
+#comboPanel h4 { margin: 12px 0 4px; font-size: 14px; }
+.fb-ai > summary { padding: 6px 0; }
+.fb-ai[open] > summary { margin-bottom: 4px; }
+.type-line { margin: 10px 0 0; font-size: 13px; line-height: 1.7; }
+.type-item { white-space: nowrap; }
+.help-link { margin-top: 14px; }
+.help-link .ic { vertical-align: -.16em; }
+.budget-item[hidden] { display: none; }
 .combo-list { list-style: none; margin: 0; padding: 0; }
 .combo { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .combo .chips { margin-top: 0; align-items: center; }

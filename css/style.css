@@ -80,6 +80,21 @@ button.tile.tile-small .tile-title { font-size: 16px; }
 .transfer-dialog h4 { margin: 16px 0 4px; font-size: 14px; }
 .transfer-dialog textarea { min-height: 70px; font-size: 12px; word-break: break-all; }
 .tr-what { display: grid; gap: 4px; margin: 8px 0; }
+
+/* Hilfe & FAQ */
+.start-links { grid-column: 1 / -1; text-align: center; margin: 0; color: var(--muted); }
+.help-dialog { max-width: 680px; }
+.help-dialog input[type="search"] { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); margin: 4px 0 8px; }
+.help-topic h4 { margin: 14px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.help-q { border-bottom: 1px solid var(--line); }
+.help-q summary { cursor: pointer; padding: 7px 0; font-weight: 600; }
+.help-q summary:hover { color: var(--accent); }
+.help-a { padding: 0 0 10px; }
+.help-a p { margin: 0 0 6px; }
+.help-a ul { margin: 0 0 6px; padding-left: 18px; }
+.help-feedback { margin-top: 18px; padding-top: 10px; border-top: 2px solid var(--line); }
+.help-feedback textarea { width: 100%; box-sizing: border-box; min-height: 90px; }
+.help-feedback label { display: block; margin: 6px 0; }
 .tile-icon { font-size: 34px; line-height: 1; }
 .tile-title { font-size: 20px; font-weight: 650; }
 .tile-text { color: var(--muted); }

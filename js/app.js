@@ -1654,6 +1654,16 @@
   DA.app = {
     esc, eur, mana, priceOf, roleBadge, roleOf, pct, signedPct, canBeCommander, partnerKind, applyCollapsed, previewAt, hidePreview,
     showCard: (r) => showCard(r),
+    // für den Feedback-Text: welches Deck ist geladen, welcher Bereich ist offen?
+    context() {
+      const views = { startView: 'Startseite', analysisView: 'Analyse', collectionView: 'Sammlung' };
+      const view = Object.keys(views).find((v) => !$('#' + v).hidden);
+      const cards = state.rows.reduce((s, r) => s + r.qty, 0);
+      const deck = state.rows.length
+        ? `${state.deckName || 'ohne Namen'} – ${[state.commander, state.partner].filter(Boolean).join(' + ') || 'kein Commander'} (${cards} Karten)`
+        : '';
+      return { deck, view: views[view] || '' };
+    },
     // Deckliste (z. B. einen Entwurf) in der Analyse öffnen
     openDeck(text, preset) {
       lastLoaded = true;
@@ -1669,6 +1679,7 @@
   const trDialog = $('#transferDialog');
   trDialog.querySelector('.dialog-close').addEventListener('click', () => trDialog.close());
   trDialog.addEventListener('click', (ev) => { if (ev.target === trDialog) trDialog.close(); });
+  if (DA.help) DA.help.init();
   checkLinkImport();
   window.addEventListener('hashchange', checkLinkImport);   // Link in einem schon offenen Tab
 })();

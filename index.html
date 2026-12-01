@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDH Brewery</title>
+  <meta name="description" content="Commander-Decks unter der Lupe: Synergie, Budget, Powerlevel und Kombos für Magic: The Gathering Commander-Decks – und passende Commander aus der eigenen Sammlung.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='12' y='18' width='30' height='38' rx='5' fill='%237a4fd0'/%3E%3Cpath d='M42 26h6a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-6' fill='none' stroke='%237a4fd0' stroke-width='5'/%3E%3Cpath d='M10 20c0-6 5-10 10-9 2-4 8-5 11-2 3-3 9-2 11 2 4 0 6 4 5 9z' fill='%23e9e1fb'/%3E%3Crect x='19' y='28' width='4' height='20' rx='2' fill='%23ffffff' opacity='.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1><a href="#" data-view="start" title="Zur Startseite">EDH Brewery</a></h1>
+    <span class="sub">Commander-Decks unter der Lupe</span>
+    <nav class="view-tabs" id="viewTabs" hidden>
+      <button type="button" data-view="analysis">Analyse</button>
+      <button type="button" data-view="collection">Sammlung</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="startView" class="start-view">
+      <button type="button" class="tile" data-view="analysis">
+        <span class="tile-icon" aria-hidden="true">🔍</span>
+        <span class="tile-title">Deck analysieren</span>
+        <span class="tile-text">Deckliste aus Moxfield einfügen und bewerten lassen: Synergie, Budget, Powerlevel, Kombos.</span>
+      </button>
+      <button type="button" class="tile" data-view="collection">
+        <span class="tile-icon" aria-hidden="true">📦</span>
+        <span class="tile-title">Meine Sammlung</span>
+        <span class="tile-text">Sammlung importieren und herausfinden, welche Commander-Decks du daraus bauen kannst.</span>
+      </button>
+    </section>
+
+    <div id="analysisView" class="view" hidden>
+    <section class="panel" id="inputPanel">
+      <h2>Deckliste</h2>
+      <p class="hint">In Moxfield: Deck öffnen → <b>Export</b> → Text kopieren und hier einfügen.</p>
+      <textarea id="deckInput" spellcheck="false" autocomplete="off"
+        placeholder="1 Tatyova, Benthic Druid&#10;1 Sol Ring&#10;1 Arcane Signet&#10;…"></textarea>
+      <div class="actions">
+        <button id="analyzeBtn" class="primary" type="button">Deck laden</button>
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+      </div>
+      <details class="saved" id="savedBox">
+        <summary>Gespeicherte Decks (<span id="savedCount">0</span>)</summary>
+        <ul id="savedList"></ul>
+        <div class="saved-actions">
+          <button id="exportAllBtn" class="small" type="button">Alle exportieren</button>
+          <button id="importBtn" class="small" type="button">Importieren …</button>
+          <input type="file" id="importFile" accept=".txt,text/plain" hidden>
+          <span class="hint small">Als Textdatei (.txt) im Moxfield-Format – zum Sichern, Übertragen oder Weiterschicken. Import nimmt auch einfache Moxfield-Exporte.</span>
+        </div>
+      </details>
+    </section>
+
+    <section id="result" hidden></section>
+    </div>
+
+    <div id="collectionView" class="view" hidden></div>
+  </main>
+
+  <footer class="footer">
+    Kartendaten, Bilder und Preise: <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a> ·
+    Synergien und Kombos: <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a> und
+    <a href="https://commanderspellbook.com" target="_blank" rel="noopener">Commander Spellbook</a>.
+    Gespeicherte Decks und deine Sammlung bleiben nur in diesem Browser – sie werden nirgendwohin hochgeladen. Inoffizielles Fan-Projekt, nicht mit Wizards of the Coast verbunden.
+    Teile der Karteninformationen sind Eigentum von Wizards of the Coast LLC.
+  </footer>
+
+  <div id="hoverPreview" hidden></div>
+
+  <dialog id="cardDialog">
+    <button class="dialog-close" type="button" aria-label="Schließen">×</button>
+    <div id="cardDialogBody"></div>
+  </dialog>
+
+  <script src="js/parser.js"></script>
+  <script src="js/scryfall.js"></script>
+  <script src="js/edhrec.js"></script>
+  <script src="js/synergy.js"></script>
+  <script src="js/relevance.js"></script>
+  <script src="js/budget.js"></script>
+  <script src="js/power.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/combos.js"></script>
+  <script src="js/feedback.js"></script>
+  <script src="js/collection.js"></script>
+  <script src="js/sammlung.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

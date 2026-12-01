@@ -1413,6 +1413,10 @@
         <label><input type="checkbox" id="trDecks" ${decks.length ? 'checked' : 'disabled'}> Gespeicherte Decks (${decks.length})</label>
         <label><input type="checkbox" id="trCol" ${cards ? 'checked' : 'disabled'}> Sammlung (${cards} Karten)</label>
       </div>
+      ${decks.length || cards ? '' : `<p class="mobile-note">Hier ist noch nichts gespeichert, deshalb gibt es nichts zu übertragen.
+        Gespeicherte Decks und Sammlung gehören immer zu <b>einem Browser und einer Adresse</b> –
+        was du woanders gespeichert hast (z. B. in der WhatsApp-Datei, über die Startdatei oder auf der Webseite), ist hier unter <b>${esc(location.host || 'dieser Datei')}</b> nicht sichtbar.
+        Öffne „Übertragen &amp; Sichern“ dort, wo deine Daten liegen, und erzeuge den Link – oder lies hier unten eine Sicherungsdatei ein.</p>`}
       <h4>Auf ein anderes Gerät</h4>
       <p class="hint small">Link erzeugen, <b>an dich selbst</b> schicken (z. B. WhatsApp, Mail) und auf dem anderen Gerät öffnen. Wer den Link hat, kann die Daten übernehmen.</p>
       <div class="actions">

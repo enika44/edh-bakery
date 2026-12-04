@@ -923,7 +923,8 @@
       ${hasCollection() ? `<p class="hint">${icon('circle-check-big', 'own')} Karten aus deiner Sammlung brauchen keine Alternative – hier stehen nur die teuersten Karten, die du noch kaufen müsstest.</p>` : ''}
       <div class="budget-items">${itemsHtml || `<p class="hint">${hasCollection() ? 'Keine Karten ab 2 €, die dir noch fehlen.' : 'Keine Karten ab 2 € im Deck.'}</p>`}</div>
       ${ranked.length > BUDGET_SHOW ? `<div class="actions"><button type="button" class="small" data-budget-all>${state.budgetAll
-        ? 'Weniger anzeigen' : `Weitere ${ranked.length - BUDGET_SHOW} teure Karten anzeigen`}</button></div>` : ''}`;
+        ? 'Weniger anzeigen' : ranked.length - BUDGET_SHOW === 1 ? '1 weitere teure Karte anzeigen'
+        : `${ranked.length - BUDGET_SHOW} weitere teure Karten anzeigen`}</button></div>` : ''}`;
   }
   document.addEventListener('click', (ev) => {
     if (!ev.target.closest('[data-budget-all]')) return;

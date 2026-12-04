@@ -285,6 +285,31 @@ button.danger { color: var(--error); }
 .saved li .meta { color: var(--muted); font-size: 13px; }
 .saved-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 
+/* EDH Café, Liste bearbeiten, Vorschläge übernehmen */
+a.button {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none; cursor: pointer;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+}
+a.button.small { padding: 4px 10px; font-size: 13px; }
+a.button:hover { border-color: var(--accent); }
+.cafe-btn .ic, .cafe-note .ic { width: 15px; height: 15px; }
+.cafe-note { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.deck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.deck-actions:empty { display: none; }
+.take-li { display: flex; align-items: center; gap: 6px; }
+.take-li .syn-row { flex: 1; min-width: 0; }
+button.small.take { flex: 0 0 auto; padding: 2px 8px; font-size: 12px; }
+.edit-dialog { max-width: 680px; }
+.edit-dialog #editText { min-height: 340px; font-size: 13px; word-break: normal; white-space: pre; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; }
+.edit-warn { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); font-size: 13px; }
+.take-opt { display: flex; align-items: center; gap: 8px; padding: 4px 0; flex-wrap: wrap; }
+.take-opt select { max-width: 100%; }
+#toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px);
+  padding: 10px 16px; border-radius: 10px; background: var(--text); color: var(--bg, #000); box-shadow: 0 4px 16px rgba(0,0,0,.3); font-size: 14px;
+}
+#toast[hidden] { display: none; }
+
 /* Ergebnis */
 #result { display: grid; gap: 16px; }
 

@@ -24,7 +24,8 @@
     commander: '',
     partner: '',
     deckName: '',
-    theme: '',          // EDHREC-Thema (leer = alle Decks)
+    deckId: '',         // id des gespeicherten Decks, aus dem die Liste stammt (leer = nicht gespeichert)
+    theme: '',         // EDHREC-Thema (leer = alle Decks)
     maxPrice: null,     // Preisgrenze für Ergänzungs-Vorschläge
     edh: null,          // geladene EDHREC-Daten
     edhKey: '',         // für welchen Commander/Thema sie gelten
@@ -176,7 +177,7 @@
         // unbekannte Versionen nicht mit gefundenen zusammenlegen, damit die Warnung sichtbar bleibt
         const id = hit.card.id + '|' + e.finish + (e.set && !hit.exact ? '|x' : '');
         const prev = byCard.get(id);
-        if (prev) { prev.qty += e.qty; if (e.section === 'commander') prev.section = 'commander'; }
+        if (prev) { prev.qty += e.qty; prev.lines = prev.lines.concat(e.lines); if (e.section === 'commander') prev.section = 'commander'; }
         else byCard.set(id, { ...e, id, card: hit.card, exact: hit.exact });
       }
 
@@ -185,6 +186,9 @@
       state.notFound = notFound;
       state.deckName = (preset && preset.deckName) || '';
       state.theme = (preset && preset.theme) || '';
+      // stammt die Liste aus einem gespeicherten Deck? (nur dann gibt es Café-Knopf, Bearbeiten und Tauschen)
+      const pid = (preset && preset.deckId) || '';
+      state.deckId = pid && load(DECKS_KEY, []).some((d) => d.id === pid) ? pid : '';
 
       const names2 = state.rows.map((r) => r.card.name);
       const pc = preset && preset.commander && names2.includes(preset.commander) ? preset.commander : null;
@@ -226,7 +230,7 @@
   }
 
   function remember() {
-    store(LAST_KEY, { text: state.text, commander: state.commander, partner: state.partner, deckName: state.deckName, theme: state.theme });
+    store(LAST_KEY, { text: state.text, commander: state.commander, partner: state.partner, deckName: state.deckName, theme: state.theme, deckId: state.deckId });
   }
 
   // ---------- Prüfungen ----------
@@ -313,6 +317,7 @@
             <input type="text" id="deckName" value="${esc(state.deckName)}" placeholder="${esc(state.commander || 'Mein Deck')}">
             <button id="saveBtn" class="small" type="button">Speichern</button>
           </div>
+          <div class="deck-actions" id="deckActions">${deckActionsHtml()}</div>
           <div class="field-row">
             <label for="cmdSelect">Commander</label>
             <select id="cmdSelect">${options(state.commander, false)}</select>
@@ -863,20 +868,24 @@
     const altSave = ranked.reduce((s, it) => s + (it.ranked[0] ? (it.price - altCost(it.ranked[0].card)) * it.row.qty : 0), 0);
 
     const BUDGET_SHOW = 5;   // zuerst nur die 5 teuersten, Rest über „Weitere anzeigen“
+    const canEdit = !!savedDeck();   // „Tauschen“ nur bei gespeicherten Decks
+    const cmdNow = [state.commander, state.partner].filter(Boolean);
     const itemsHtml = ranked.map((it, idx) => {
       const r = it.row, c = r.card;
+      const swapOk = canEdit && !cmdNow.includes(c.name);   // den Commander nie austauschen
       const skippedHtml = it.skipped.length
         ? `<p class="skipped">Ausgeblendet: ${it.skipped.map((s) => `${esc(s.name)} (${esc(s.reason)})`).join(', ')}</p>` : '';
       const alts = it.ranked.length
         ? it.ranked.map(({ card: a, edh }) => {
             const p = addPrice(a);
-            return `<li><button class="syn-row alt" type="button" data-add="${esc(a.name)}">
+            return `<li class="${swapOk ? 'take-li' : ''}"><button class="syn-row alt" type="button" data-add="${esc(a.name)}">
               <img src="${esc(a.imgSmall || a.img)}" alt="" loading="lazy">
               <span class="syn-text"><span class="nm">${ownMark(a)}${esc(a.name)}</span><span class="badges">
                 ${edh ? `${roleBadge(edh, a)}<span class="badge">${pct(edh.inclusion)} bei diesem Cmdr.</span>` : isStrong(a) ? roleBadge(null, a) : ''}
               </span></span>
               <span class="pr">${isOwned(a) ? `<span class="own-label">vorhanden</span> <span class="save">−${eur(it.price)}</span>` : `${eur(p)} <span class="save">−${eur(it.price - p)}</span>`}</span>
-            </button></li>`;
+            </button>${swapOk ? `<button class="small take" type="button" data-swap-out="${esc(r.id)}" data-swap-in="${esc(a.name)}"
+              title="„${esc(c.name)}“ aus dem Deck nehmen und „${esc(a.name)}“ hineinnehmen">Tauschen</button>` : ''}</li>`;
           }).join('')
         : `<li class="hint bi-none">${it.tag ? 'Keine passende günstigere Karte mit dieser Funktion gefunden.' : 'Keine vergleichbare günstigere Karte bekannt.'}</li>`;
       // Hinweis bei Schlüsselkarten: Ersatz kostet Stärke
@@ -910,6 +919,7 @@
       <p class="hint">Günstigere Karten mit derselben Funktion in den Farben des Commanders – höchstens ⅓ des Preises${state.maxPrice != null ? ` und max. ${eur(state.maxPrice)}` : ''}. Bei diesem Commander oft gespielte Karten stehen vorne.
         ${relCtx.allTypes ? `Stammeskarten bleiben erlaubt: ${esc(relCtx.allTypes)}.` : ''}
         ${hasCollection() ? `Alternativen aus deiner Sammlung (${icon('circle-check-big', 'own')}) stehen vorne.` : ''}</p>
+      ${takeHint()}
       ${hasCollection() ? `<p class="hint">${icon('circle-check-big', 'own')} Karten aus deiner Sammlung brauchen keine Alternative – hier stehen nur die teuersten Karten, die du noch kaufen müsstest.</p>` : ''}
       <div class="budget-items">${itemsHtml || `<p class="hint">${hasCollection() ? 'Keine Karten ab 2 €, die dir noch fehlen.' : 'Keine Karten ab 2 € im Deck.'}</p>`}</div>
       ${ranked.length > BUDGET_SHOW ? `<div class="actions"><button type="button" class="small" data-budget-all>${state.budgetAll
@@ -1054,16 +1064,18 @@
     const order = GROUPS.map((g) => g[1]);
     const sortedGroups = [...groups.entries()].sort((x, y) =>
       (order.indexOf(x[0]) + 1 || 99) - (order.indexOf(y[0]) + 1 || 99));
+    const canEdit = !!savedDeck();   // „Ins Deck“ nur bei gespeicherten Decks
     const addsHtml = groups.size ? sortedGroups.map(([cat, list]) => `
       <h4>${esc(cat)}</h4>
       <ul class="syn-list">
-        ${list.map(({ a, card, p }) => `<li><button class="syn-row" type="button" data-add="${esc(a.edh.name)}">
+        ${list.map(({ a, card, p }) => `<li class="${canEdit ? 'take-li' : ''}"><button class="syn-row" type="button" data-add="${esc(a.edh.name)}">
             ${card && card.imgSmall ? `<img src="${esc(card.imgSmall)}" alt="" loading="lazy">` : '<span></span>'}
             <span class="syn-text"><span class="nm">${ownMark(card || { name: a.edh.name, typeLine: '' })}${esc(a.edh.name)}</span><span class="badges">
               ${roleBadge(a.edh, card)}${valueBadges(a.edh)}
             </span></span>
             <span class="pr">${ownAdd(a) ? '<span class="own-label">vorhanden</span>' : eur(p)}</span>
-          </button></li>`).join('')}
+          </button>${canEdit ? `<button class="small take" type="button" data-take="${esc(a.edh.name)}"
+            title="„${esc(a.edh.name)}“ in dieses Deck übernehmen">Ins Deck</button>` : ''}</li>`).join('')}
       </ul>`).join('') : '<p class="hint">Keine Vorschläge innerhalb der Preisgrenze.</p>';
 
     panel.innerHTML = `
@@ -1090,6 +1102,7 @@
         <div>
           <h3>Reinnehmen?</h3>
           <p class="hint">Oft gespielte Karten mit guter Synergie, die im Deck fehlen.${hasCollection() ? ` Karten aus deiner Sammlung (${icon('circle-check-big', 'own')}) stehen vorne.` : ''}</p>
+          ${takeHint()}
           ${addsHtml}
         </div>
       </div>
@@ -1230,6 +1243,220 @@
     if (DA.help && state.fbCard) DA.help.openFeedback(state.fbCard);
   });
 
+  // ---------- EDH Café, Liste bearbeiten, Vorschläge übernehmen ----------
+  // Verabredung mit EDH Café (enika44.github.io/edh-cafe): Das Café liest localStorage „da.decks.v1“ nur lesend
+  // und sucht das Deck über ?deck=<id>. Schlüssel und Felder id, name, text, commander, partner NICHT ändern.
+  const CAFE_URL = 'https://enika44.github.io/edh-cafe/';
+  // Das Café läuft nur am PC/Laptop: Geräte, die nur Touch haben (Handy, Tablet), bekommen statt des Knopfs einen Hinweis
+  const TOUCH_ONLY = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  // lokal (Datei / localhost) liegen die Decks woanders als online – das Café online findet sie dann nicht
+  const LOCAL_COPY = location.hostname !== 'enika44.github.io';
+
+  function savedDeck() {
+    if (!state.deckId) return null;
+    return load(DECKS_KEY, []).find((d) => d.id === state.deckId) || null;
+  }
+
+  function cafeHtml(id) {
+    if (TOUCH_ONLY) return `<span class="cafe-note" title="Das EDH Café braucht Maus und großen Bildschirm">${icon('coffee')} Café nur am PC/Laptop</span>`;
+    const tip = LOCAL_COPY
+      ? 'Öffnet das EDH Café (online). Achtung: Das Café findet nur Decks, die in der Online-Fassung der Bakery gespeichert sind.'
+      : 'Dieses Deck im EDH Café ausprobieren oder mit Freunden spielen (öffnet einen neuen Tab)';
+    return `<a class="button small cafe-btn" href="${esc(CAFE_URL + '?deck=' + encodeURIComponent(id))}" target="_blank" rel="noopener" title="${esc(tip)}">${icon('coffee')} Im Café spielen</a>`;
+  }
+
+  // Knöpfe unter dem Decknamen: nur wenn die analysierte Liste ein gespeichertes Deck ist
+  function deckActionsHtml() {
+    const d = savedDeck();
+    if (!d) return '';
+    return `<button class="small" type="button" data-edit="${esc(d.id)}" title="Deckliste als Text ändern">Liste bearbeiten</button>${cafeHtml(d.id)}`;
+  }
+  function refreshDeckActions() {
+    const el = $('#deckActions');
+    if (el) el.innerHTML = deckActionsHtml();
+    if (state.edh) renderSynergy();
+    if (state.budget) renderBudget();
+  }
+
+  function takeHint() {
+    return state.rows.length && !savedDeck()
+      ? '<p class="hint small">Tipp: Deck oben <b>speichern</b>, dann kannst du Vorschläge direkt ins Deck übernehmen.</p>' : '';
+  }
+
+  // kleine Bestätigung unten am Bildschirm (die Statuszeile oben sieht man nach dem Scrollen nicht)
+  let toastTimer = null;
+  function toast(msg) {
+    let el = $('#toast');
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 4000);
+  }
+
+  // gespeichertes Deck ändern und neu analysieren
+  async function updateSavedDeck(id, text, msg, scrollTo) {
+    const decks = load(DECKS_KEY, []);
+    const d = decks.find((x) => x.id === id);
+    if (!d) { toast('Deck nicht mehr gespeichert.'); return; }
+    d.text = text;
+    d.savedAt = Date.now();
+    // wird gerade dieses Deck angezeigt, gelten die aktuell gewählten Commander-/Themen-Einstellungen
+    if (state.deckId === id) { d.commander = state.commander; d.partner = state.partner; d.theme = state.theme; }
+    store(DECKS_KEY, decks);
+    renderSaved();
+    $('#deckInput').value = text;
+    await analyze({ commander: d.commander, partner: d.partner, deckName: d.name, theme: d.theme, deckId: d.id });
+    if (scrollTo) {
+      const p = $(scrollTo);
+      if (p) p.scrollIntoView({ block: 'start' });
+    }
+    if (msg) toast(msg);
+  }
+
+  // Zeile(n) für eine Karte im Text: ein Exemplar entfernen. Ergebnis: neue Zeilen + Stelle für einen Ersatz
+  function removeOne(lines, row) {
+    const idx = row.lines && row.lines.length ? row.lines[row.lines.length - 1] : -1;
+    if (idx < 0 || idx >= lines.length) return null;
+    const m = lines[idx].trim().match(/^(\d+)(\s*x?\s+)(.+)$/i);
+    if (m && parseInt(m[1], 10) > 1) {
+      lines[idx] = `${parseInt(m[1], 10) - 1}${m[2]}${m[3]}`;
+      return idx + 1;
+    }
+    lines.splice(idx, 1);
+    return idx;
+  }
+
+  // Stelle für eine zusätzliche Karte: hinter der letzten Karte des größten Abschnitts (nicht in Commander/Sideboard)
+  function insertPos(text) {
+    const parsed = DA.parseDeckList(text);
+    const main = parsed.entries.filter((e) => e.section === 'main');
+    if (!main.length) return text.split(/\r?\n/).length;
+    const perBlock = new Map();
+    for (const e of main) perBlock.set(e.block, (perBlock.get(e.block) || 0) + e.qty);
+    const big = [...perBlock.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    return Math.max(...main.filter((e) => e.block === big).flatMap((e) => e.lines)) + 1;
+  }
+
+  function cardLine(name) { return `1 ${name}`; }
+
+  function swapCard(outRow, inName, scrollTo) {
+    const d = savedDeck();
+    if (!d) return;
+    const lines = state.text.split(/\r?\n/);
+    const at = removeOne(lines, outRow);
+    if (at == null) { toast('Die Karte wurde in der Liste nicht gefunden – bitte über „Liste bearbeiten“ ändern.'); return; }
+    lines.splice(at, 0, cardLine(inName));
+    updateSavedDeck(d.id, lines.join('\n'), `Getauscht: „${outRow.card.name}“ raus, „${inName}“ rein.`, scrollTo);
+  }
+
+  function addCard(inName, scrollTo) {
+    const d = savedDeck();
+    if (!d) return;
+    const lines = state.text.split(/\r?\n/);
+    lines.splice(insertPos(state.text), 0, cardLine(inName));
+    const total = state.rows.reduce((s, r) => s + r.qty, 0) + 1;
+    updateSavedDeck(d.id, lines.join('\n'), `„${inName}“ hinzugefügt – das Deck hat jetzt ${total} Karten.`, scrollTo);
+  }
+
+  const editDialog = $('#editDialog');
+  editDialog.querySelector('.dialog-close').addEventListener('click', () => editDialog.close());
+  editDialog.addEventListener('click', (ev) => { if (ev.target === editDialog) editDialog.close(); });
+
+  // „Liste bearbeiten“: gespeicherte Liste als Text ändern – bewusst ohne Kartensuche (dafür gibt es Moxfield)
+  function openEditor(id) {
+    const d = load(DECKS_KEY, []).find((x) => x.id === id);
+    if (!d) return;
+    $('#editBody').innerHTML = `
+      <h3>Liste bearbeiten: ${esc(d.name)}</h3>
+      <p class="hint">Eine Karte pro Zeile, z. B. <code>1 Sol Ring</code>. Zeilen löschen, ändern oder neue anhängen – Version und Foil
+        dürfen wie bei Moxfield dabeistehen, müssen aber nicht.</p>
+      <textarea id="editText" spellcheck="false" autocomplete="off">${esc(d.text)}</textarea>
+      <p class="edit-warn">Änderungen gelten <b>nur hier in der Bakery</b>. Deine Liste in Moxfield bleibt, wie sie ist – die beiden Fassungen
+        können also auseinanderlaufen. Willst du Moxfield nachziehen: <b>Liste kopieren</b> und dort beim Deck über „Bulk Edit“ einfügen.</p>
+      <div class="actions">
+        <button type="button" class="primary" data-edit-save="${esc(d.id)}">Speichern und neu analysieren</button>
+        <button type="button" class="small" data-edit-copy>Liste kopieren</button>
+        <button type="button" class="small ghost" data-edit-cancel>Abbrechen</button>
+        <span class="status" id="editStatus"></span>
+      </div>`;
+    editDialog.showModal();
+  }
+
+  // „Ins Deck“: fragen, welche Karte dafür raus soll (damit es 100 bleiben) – oder bewusst ohne Austausch
+  function openTake(name) {
+    const d = savedDeck();
+    if (!d) return;
+    const total = state.rows.reduce((s, r) => s + r.qty, 0);
+    const cmdNames = [state.commander, state.partner].filter(Boolean);
+    const cuts = (state.synRes ? state.synRes.cuts : []).slice(0, 8).map((x) => x.row);
+    const others = state.rows.filter((r) => !cmdNames.includes(r.card.name) && !cuts.includes(r))
+      .sort((a, b) => a.card.name.localeCompare(b.card.name));
+    const noSwapFirst = total < 100 || !cuts.length;
+    const radio = (val, label, checked) =>
+      `<label class="take-opt"><input type="radio" name="takeOut" value="${esc(val)}"${checked ? ' checked' : ''}> ${label}</label>`;
+    $('#editBody').innerHTML = `
+      <h3>„${esc(name)}“ ins Deck nehmen</h3>
+      <p class="hint">Das Deck hat gerade ${total} Karten. Welche Karte soll dafür raus?</p>
+      ${cuts.length ? `<h4>Vorschläge zum Rausnehmen</h4>
+        ${cuts.map((r, i) => radio(r.id, `${esc(r.card.name)} ${state.synLookup ? roleBadge(state.synLookup(r.card.name), r.card) : ''}`, !noSwapFirst && i === 0)).join('')}` : ''}
+      <h4>Andere Karte</h4>
+      <label class="take-opt"><input type="radio" name="takeOut" value="__other"> <select id="takeOther">
+        <option value="">— Karte wählen —</option>
+        ${others.map((r) => `<option value="${esc(r.id)}">${esc(r.card.name)}</option>`).join('')}
+      </select></label>
+      <h4>Ohne Austausch</h4>
+      ${radio('__none', `Nur hinzufügen – das Deck hat danach ${total + 1} Karten${total + 1 > 100 ? ' (für Commander zu viele)' : ''}`, noSwapFirst)}
+      <p class="hint small">Gilt nur für dieses Deck hier in der Bakery, nicht für Moxfield.</p>
+      <div class="actions">
+        <button type="button" class="primary" data-take-ok="${esc(name)}">Übernehmen</button>
+        <button type="button" class="small ghost" data-edit-cancel>Abbrechen</button>
+      </div>`;
+    editDialog.showModal();
+  }
+
+  editDialog.addEventListener('change', (ev) => {
+    if (ev.target.id === 'takeOther') {   // Auswahl im Menü = diese Option ankreuzen
+      const r = editDialog.querySelector('input[value="__other"]');
+      if (r) r.checked = !!ev.target.value;
+    }
+  });
+
+  editDialog.addEventListener('click', async (ev) => {
+    if (ev.target.closest('[data-edit-cancel]')) { editDialog.close(); return; }
+    if (ev.target.closest('[data-edit-copy]')) {
+      const t = $('#editText').value;
+      try { await navigator.clipboard.writeText(t); $('#editStatus').textContent = 'Kopiert.'; }
+      catch (e) { $('#editText').select(); $('#editStatus').textContent = 'Bitte mit Strg+C kopieren.'; }
+      return;
+    }
+    const save = ev.target.closest('[data-edit-save]');
+    if (save) {
+      const text = $('#editText').value;
+      if (!DA.parseDeckList(text).entries.length) { $('#editStatus').textContent = 'Keine Karten erkannt.'; return; }
+      editDialog.close();
+      showView('analysis');
+      await updateSavedDeck(save.getAttribute('data-edit-save'), text, 'Liste gespeichert und neu analysiert.');
+      window.scrollTo({ top: $('#result').offsetTop - 10, behavior: 'smooth' });
+      return;
+    }
+    const ok = ev.target.closest('[data-take-ok]');
+    if (ok) {
+      const name = ok.getAttribute('data-take-ok');
+      const sel = editDialog.querySelector('input[name="takeOut"]:checked');
+      if (!sel) return;
+      let outId = sel.value;
+      if (outId === '__other') outId = $('#takeOther').value;
+      if (!outId) { $('#takeOther').focus(); return; }
+      editDialog.close();
+      if (outId === '__none') addCard(name, '#synergyPanel');
+      else {
+        const r = findRow(outId);
+        if (r) swapCard(r, name, '#synergyPanel');
+      }
+    }
+  });
+
   // ---------- Gespeicherte Decks ----------
   function renderSaved() {
     const decks = load(DECKS_KEY, []);
@@ -1239,6 +1466,8 @@
           <span class="name">${esc(d.name)}</span>
           <span class="meta">${new Date(d.savedAt).toLocaleDateString('de-AT')}</span>
           <button class="small" type="button" data-load="${esc(d.id)}">Laden</button>
+          <button class="small" type="button" data-edit="${esc(d.id)}" title="Deckliste als Text ändern">Bearbeiten</button>
+          ${cafeHtml(d.id)}
           <button class="small" type="button" data-export="${esc(d.id)}" title="Dieses Deck als Datei speichern">Exportieren</button>
           <button class="small danger" type="button" data-del="${esc(d.id)}">Löschen</button>
         </li>`).join('')
@@ -1573,8 +1802,11 @@
     };
     const rest = decks.filter((d) => d.id !== entry.id);
     store(DECKS_KEY, [entry, ...rest]);
+    const wasSaved = state.deckId === entry.id;
+    state.deckId = entry.id;
     remember();
     renderSaved();
+    if (!wasSaved) refreshDeckActions();   // Café-Knopf, „Liste bearbeiten“, „Tauschen“ / „Ins Deck“ einblenden
     setStatus(`„${name}“ gespeichert.`, 'ok');
   }
 
@@ -1585,7 +1817,9 @@
     const loadId = ev.target.getAttribute('data-load');
     const delId = ev.target.getAttribute('data-del');
     const exportId = ev.target.getAttribute('data-export');
+    const editId = ev.target.getAttribute('data-edit');
     const decks = load(DECKS_KEY, []);
+    if (editId) { openEditor(editId); return; }
     if (exportId) {
       const d = decks.find((x) => x.id === exportId);
       if (d) exportDecks([d], `edh-bakery-${fileSafe(d.name)}.txt`);
@@ -1595,13 +1829,14 @@
       const d = decks.find((x) => x.id === loadId);
       if (!d) return;
       $('#deckInput').value = d.text;
-      analyze({ commander: d.commander, partner: d.partner, deckName: d.name, theme: d.theme });
+      analyze({ commander: d.commander, partner: d.partner, deckName: d.name, theme: d.theme, deckId: d.id });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (delId) {
       const d = decks.find((x) => x.id === delId);
       if (d && confirm(`„${d.name}“ wirklich löschen?`)) {
         store(DECKS_KEY, decks.filter((x) => x.id !== delId));
         renderSaved();
+        if (state.deckId === delId) { state.deckId = ''; remember(); refreshDeckActions(); }
       }
     }
   });
@@ -1610,6 +1845,20 @@
     if (ev.target.closest('#saveBtn')) { saveDeck(); return; }
     if (ev.target.closest('#copyFeedbackBtn')) { copyFeedback('summary'); return; }
     if (ev.target.closest('#copyPromptBtn')) { copyFeedback('prompt'); return; }
+    const edit = ev.target.closest('[data-edit]');
+    if (edit) { openEditor(edit.getAttribute('data-edit')); return; }
+    const swap = ev.target.closest('[data-swap-out]');
+    if (swap) {
+      const r = findRow(swap.getAttribute('data-swap-out'));
+      const inName = swap.getAttribute('data-swap-in');
+      if (r && confirm(`„${r.card.name}“ raus, „${inName}“ rein?\n\nDas ändert die gespeicherte Liste – nur hier in der Bakery, nicht in Moxfield.`)) {
+        hidePreview();
+        swapCard(r, inName, '#budgetPanel');
+      }
+      return;
+    }
+    const take = ev.target.closest('[data-take]');
+    if (take) { hidePreview(); openTake(take.getAttribute('data-take')); return; }
     const add = ev.target.closest('[data-add]');
     if (add) { hidePreview(); openAdd(add.getAttribute('data-add')); return; }
     const el = ev.target.closest('[data-card]');

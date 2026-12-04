@@ -3,7 +3,7 @@
 window.DA = window.DA || {};
 
 DA.help = (function () {
-  const VERSION = '2026-12-01';
+  const VERSION = '2026-12-04';
 
   const FAQ = [
     ['Loslegen', 'Wie bekomme ich mein Deck in die App?',
@@ -15,7 +15,20 @@ DA.help = (function () {
        Die App versucht es zuerst mit der genauen Version, dann mit dem Namen, dann mit einer unscharfen Suche. Bitte englische Kartennamen verwenden.</p>`],
     ['Loslegen', 'Wie speichere ich ein Deck?',
       `<p>Nach dem Laden oben bei <b>Deckname</b> einen Namen eintragen und <b>Speichern</b> drücken. Gespeicherte Decks findest du unter
-       Analyse → „Gespeicherte Decks“ – mit <b>Laden</b>, <b>Exportieren</b> (als Textdatei) und <b>Löschen</b>.</p>`],
+       Analyse → „Gespeicherte Decks“ – mit <b>Laden</b>, <b>Bearbeiten</b>, <b>Im Café spielen</b>, <b>Exportieren</b> (als Textdatei) und <b>Löschen</b>.</p>`],
+    ['Deck ändern & spielen', 'Kann ich ein Deck direkt hier ändern?',
+      `<p>Ja, bei <b>gespeicherten</b> Decks – bewusst einfach, ohne Kartensuche (zum richtigen Deckbauen ist Moxfield besser):</p>
+       <ul><li><b>Liste bearbeiten</b> (unter dem Decknamen oder bei „Gespeicherte Decks“ → <b>Bearbeiten</b>): die Liste als Text ändern, speichern – danach wird neu analysiert.</li>
+       <li><b>Tauschen</b> bei einer Budget-Alternative: teure Karte raus, Alternative rein.</li>
+       <li><b>Ins Deck</b> bei einem Synergie-Vorschlag: Du wählst, welche Karte dafür rausgeht, damit es 100 bleiben – oder fügst sie bewusst ohne Austausch hinzu.</li></ul>
+       <p><b>Wichtig:</b> Änderungen gelten <b>nur in der Bakery</b>. Deine Liste in Moxfield ändert sich nicht – die beiden Fassungen können auseinanderlaufen.
+       Zum Nachziehen im Bearbeiten-Fenster <b>Liste kopieren</b> und in Moxfield über „Bulk Edit“ einfügen. Baust du in Moxfield weiter, die neue Liste
+       hier einfügen und unter demselben Namen speichern – das ersetzt die Bakery-Fassung.</p>`],
+    ['Deck ändern & spielen', 'Was macht „Im Café spielen“?',
+      `<p>Öffnet das <b>EDH Café</b> – einen virtuellen Spieltisch für Commander – in einem neuen Tab, mit diesem Deck schon ausgewählt.
+       Dort kannst du es allein ausprobieren oder einen Raum für Freunde eröffnen. Den Knopf gibt es bei gespeicherten Decks.</p>
+       <p>Das Café läuft <b>nur am PC/Laptop</b> (Maus und großer Bildschirm) – am Handy steht statt des Knopfs ein Hinweis.
+       Es findet das Deck nur, wenn es in der <b>Online-Fassung</b> der Bakery im <b>selben Browser</b> gespeichert ist.</p>`],
 
     ['Ergebnisse verstehen', 'Was bedeuten Kernkarte, Staple, Synergiekarte, Geheimtipp und „Passt kaum“?',
       `<p>Die Etiketten zeigen, welche Rolle eine Karte bei <b>diesem</b> Commander spielt – laut EDHREC (sehr viele echte Decks):</p>
